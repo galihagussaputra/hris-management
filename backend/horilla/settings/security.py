@@ -1,8 +1,10 @@
 """
 Production security gates and Django secure defaults.
 
-Applied from base settings when DEBUG is False or HORILLA_ENV=production.
-Local/tutorial defaults (DEBUG=True) remain permissive for open-source onboarding.
+The explicit HORILLA_ENV mode is authoritative; DEBUG is only a fallback when
+the mode is unset. Test mode stays test mode even with DEBUG=False (CI runs
+that way), while an unset, development-with-DEBUG=False, or unrecognised mode
+fails closed to production so DEBUG alone cannot disable production gates.
 """
 
 from django.core.exceptions import ImproperlyConfigured
@@ -25,8 +27,35 @@ INSECURE_DB_INIT_PASSWORDS = frozenset(
 )
 
 
+DEVELOPMENT = "development"
+TEST = "test"
+PRODUCTION = "production"
+ENVIRONMENT_MODES = frozenset({DEVELOPMENT, TEST, PRODUCTION})
+
+
+def resolve_environment(horilla_env: str, debug: bool) -> str:
+    """Resolve one environment mode from HORILLA_ENV, falling back to DEBUG.
+
+    ``test`` is honoured regardless of DEBUG: CI sets DEBUG=False but must not
+    inherit production-only secret requirements. ``production`` is likewise
+    authoritative even when DEBUG=True, so the secure defaults still apply.
+    Every other value (including an explicit development mode with DEBUG=False
+    and typos such as ``staging``) is treated as production, so an operator
+    cannot accidentally turn off the production gates by changing DEBUG.
+    """
+    value = (horilla_env or "").strip().lower()
+    if value == TEST:
+        return TEST
+    if value == PRODUCTION:
+        return PRODUCTION
+    if value in (DEVELOPMENT, ""):
+        return DEVELOPMENT if debug else PRODUCTION
+    return PRODUCTION
+
+
 def is_production_mode(debug: bool, horilla_env: str) -> bool:
-    return (not debug) or (horilla_env or "").strip().lower() == "production"
+    """Backwards-compatible helper used by settings and environment tests."""
+    return resolve_environment(horilla_env, debug) == PRODUCTION
 
 
 def validate_production_secrets(secret_key, allowed_hosts, db_init_password):

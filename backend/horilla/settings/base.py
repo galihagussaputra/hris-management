@@ -12,6 +12,13 @@ import environ
 from django.contrib.messages import constants as messages
 from django.core.files.storage import FileSystemStorage
 
+from horilla.settings.security import (
+    PRODUCTION,
+    apply_secure_defaults,
+    resolve_environment,
+    validate_production_secrets,
+)
+
 # ========================================
 # BASE PATH & ENVIRONMENT CONFIGURATION
 # ========================================
@@ -36,6 +43,9 @@ DEBUG = env("DEBUG")
 ALLOWED_HOSTS = env("ALLOWED_HOSTS")
 CSRF_TRUSTED_ORIGINS = env("CSRF_TRUSTED_ORIGINS")
 HORILLA_ENV = env("HORILLA_ENV", default="")
+# Single source of truth for environment mode: explicit HORILLA_ENV wins, DEBUG
+# is only a fallback. Test mode therefore survives DEBUG=False in GitHub Actions.
+ENVIRONMENT = resolve_environment(HORILLA_ENV, DEBUG)
 REDIS_URL = env("REDIS_URL", default=None)
 
 # Default site ID for django.contrib.sites framework.
@@ -419,7 +429,7 @@ from horilla.observability import init_sentry  # noqa: E402
 SENTRY_DSN = env("SENTRY_DSN", default="")
 init_sentry(
     dsn=SENTRY_DSN,
-    environment=HORILLA_ENV or ("development" if DEBUG else "production"),
+    environment=ENVIRONMENT,
     release=_horilla_version,
     traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0),
 )
@@ -667,15 +677,10 @@ AXES_CLIENT_IP_CALLABLE = "horilla.client_ip.client_ip"
 # ========================================
 # PRODUCTION SECURITY GATES
 # ========================================
-# Fail closed when DEBUG=False or HORILLA_ENV=production. Local DEBUG=True
-# tutorials keep insecure-but-documented defaults for open-source onboarding.
-from horilla.settings.security import (  # noqa: E402
-    apply_secure_defaults,
-    is_production_mode,
-    validate_production_secrets,
-)
-
-IS_PRODUCTION = is_production_mode(DEBUG, HORILLA_ENV)
+# Fail closed in production mode, whether declared by HORILLA_ENV=production or
+# inferred from DEBUG when the mode is unset. Test mode is excluded even with
+# DEBUG=False; local DEBUG=True tutorials keep the documented defaults.
+IS_PRODUCTION = ENVIRONMENT == PRODUCTION
 
 if IS_PRODUCTION:
     validate_production_secrets(SECRET_KEY, ALLOWED_HOSTS, DB_INIT_PASSWORD)
