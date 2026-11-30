@@ -1,0 +1,697 @@
+Generated 2026-11-30 from HRIS Management backend via django.urls.get_resolver(); columns: route<TAB>name<TAB>callback. Includes canonical /api/v1/, deprecated /api/ alias, and the first-party /api/v1/branding/config/ route.
+api/asset/^asset-allocations/(?P<pk>\d+)?$	api-asset-allocation-detail	horilla_api.api_views.asset.views.view
+api/asset/^asset-categories/(?P<pk>\d+)?$	api-asset-category-detail	horilla_api.api_views.asset.views.view
+api/asset/^asset-lots/(?P<pk>\d+)?$	api-asset-lot-detail	horilla_api.api_views.asset.views.view
+api/asset/^asset-requests/(?P<pk>\d+)?$	api-asset-request-detail	horilla_api.api_views.asset.views.view
+api/asset/^assets/(?P<pk>\d+)?$	api-asset-detail	horilla_api.api_views.asset.views.view
+api/asset/asset-approve/<int:pk>	api-asset-approve	horilla_api.api_views.asset.views.view
+api/asset/asset-reject/<int:pk>	api-asset-reject	horilla_api.api_views.asset.views.view
+api/asset/asset-return/<int:pk>	api-asset-return	horilla_api.api_views.asset.views.view
+api/attendance/attendance-activity/	api-	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-hour-account/	api-	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-hour-account/<int:pk>/	api-	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-request-approve/<int:pk>	api-	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-request-cancel/<int:pk>	api-	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-request/	api-attendance-request-view	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-request/<int:pk>	api-attendance-request-view	horilla_api.api_views.attendance.views.view
+api/attendance/attendance-type-check/		horilla_api.api_views.attendance.views.view
+api/attendance/attendance-validate/<int:pk>		horilla_api.api_views.attendance.views.view
+api/attendance/attendance/	api-attendance-list	horilla_api.api_views.attendance.views.view
+api/attendance/attendance/<int:pk>	api-attendance-detail	horilla_api.api_views.attendance.views.view
+api/attendance/attendance/list/<str:type>	api-attendance-list	horilla_api.api_views.attendance.views.view
+api/attendance/checking-in		horilla_api.api_views.attendance.views.view
+api/attendance/clock-in/	api-check-in	horilla_api.api_views.attendance.views.view
+api/attendance/clock-out/	api-check-out	horilla_api.api_views.attendance.views.view
+api/attendance/converted-mail-template		horilla_api.api_views.attendance.views.view
+api/attendance/late-come-early-out-view/	api-	horilla_api.api_views.attendance.views.view
+api/attendance/mail-templates		horilla_api.api_views.attendance.views.view
+api/attendance/my-attendance-detailed/<int:id>/		horilla_api.api_views.attendance.views.view
+api/attendance/my-attendance/		horilla_api.api_views.attendance.views.view
+api/attendance/offline-employee-mail-send		horilla_api.api_views.attendance.views.view
+api/attendance/offline-employees/count/	api-	horilla_api.api_views.attendance.views.view
+api/attendance/offline-employees/list/	api-	horilla_api.api_views.attendance.views.view
+api/attendance/overtime-approve/<int:pk>	api-	horilla_api.api_views.attendance.views.view
+api/attendance/permission-check/attendance		horilla_api.api_views.attendance.permission_views.view
+api/attendance/today-attendance/	api-	horilla_api.api_views.attendance.views.view
+api/auth/login/		horilla_api.api_views.auth.views.view
+api/auth/logout/	api-logout	horilla_api.api_views.auth.views.view
+api/auth/refresh/	api-token-refresh	horilla_api.api_views.auth.views.view
+api/auth/reset-password/	api-reset-password	horilla_api.api_views.auth.views.view
+api/base/announcement-view	announcement-view	horilla_api.api_views.base.views.view
+api/base/announcement-view/<int:pk>	announcement-detail	horilla_api.api_views.base.views.view
+api/base/capabilities/	api-capabilities	horilla_api.api_views.base.views.view
+api/base/check-user-level	api-check-user-level	horilla_api.api_views.base.views.view
+api/base/companies/	api-companies_detail	horilla_api.api_views.base.views.view
+api/base/companies/<int:pk>/	api-companies_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/departments/	api-department_detail	horilla_api.api_views.base.views.view
+api/base/departments/<int:pk>/	api-department_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/employee-shift-schedules/	api-employee_shift_schedule_detail	horilla_api.api_views.base.views.view
+api/base/employee-shift-schedules/<int:pk>/	api-employee_shift_schedule_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/employee-shift/	api-employee_shift_detail	horilla_api.api_views.base.views.view
+api/base/employee-shift/<int:pk>/	api-employee_shift_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/employee-tab-permission-check	api-rotating-shift-create-permission-check	horilla_api.api_views.base.views.view
+api/base/individual-rotating-shifts/	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/base/individual-rotating-shifts/<int:pk>	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/base/individual-rotating-worktypes/	api-individual-worktype	horilla_api.api_views.base.views.view
+api/base/individual-rotating-worktypes/<int:pk>	api-individual-worktype	horilla_api.api_views.base.views.view
+api/base/individual-shift-request/	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/base/individual-shift-request/<int:pk>	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/base/individual-worktype-request/	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/base/individual-worktype-request/<int:pk>	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/base/job-positions/	api-job_position_detail	horilla_api.api_views.base.views.view
+api/base/job-positions/<int:pk>/	api-job_position_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/job-roles/	api-job_roles_details	horilla_api.api_views.base.views.view
+api/base/job-roles/<int:pk>/	api-job_roles_details_with_pk	horilla_api.api_views.base.views.view
+api/base/rotating-shift-assign-bulk-archive/<str:status>	api-rotating-shift-assigns-archive	horilla_api.api_views.base.views.view
+api/base/rotating-shift-assign-bulk-delete	api-rotating-shift-assigns-bulk-delete	horilla_api.api_views.base.views.view
+api/base/rotating-shift-assign-export	api-rotating-shift-assigns-export	horilla_api.api_views.base.views.view
+api/base/rotating-shift-assigns/	api-rotating_shift_assigns_detail	horilla_api.api_views.base.views.view
+api/base/rotating-shift-assigns/<int:pk>/	api-rotating_shift_assigns_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/rotating-shift-create-permission-check/<int:id>	api-rotating-shift-create-permission-check	horilla_api.api_views.base.views.view
+api/base/rotating-shifts/	api-rotating_shifts_detail	horilla_api.api_views.base.views.view
+api/base/rotating-shifts/<int:pk>/	api-rotating_shifts_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/rotating-worktype-assigns/	api-rotating_worktype_assign_detail	horilla_api.api_views.base.views.view
+api/base/rotating-worktype-assigns/<int:pk>/	api-rotating_worktype_assign_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/rotating-worktype-create-permission-check/<int:id>	api-rotating-worktype-create-permission-check	horilla_api.api_views.base.views.view
+api/base/rotating-worktypes/	api-rotating_worktypes_detail	horilla_api.api_views.base.views.view
+api/base/rotating-worktypes/<int:pk>/	api-rotating_worktypes_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/shift-request-allocation/<int:id>	api-shift-request-allocation	horilla_api.api_views.base.views.view
+api/base/shift-request-approve-permission-check	api-rotating-worktype-create-permission-check	horilla_api.api_views.base.views.view
+api/base/shift-request-approve/<int:pk>	api-shift-requests-approve	horilla_api.api_views.base.views.view
+api/base/shift-request-bulk-approve	api-shift-request-bulk-approve	horilla_api.api_views.base.views.view
+api/base/shift-request-bulk-cancel	api-shift-request-bulk-cancel	horilla_api.api_views.base.views.view
+api/base/shift-request-bulk-delete	api-shift-request-bulk-delete	horilla_api.api_views.base.views.view
+api/base/shift-request-cancel/<int:pk>	api-shift-request-cancel	horilla_api.api_views.base.views.view
+api/base/shift-request-delete/<int:pk>	api-shift-request-delete	horilla_api.api_views.base.views.view
+api/base/shift-request-export	api-shift-request-export	horilla_api.api_views.base.views.view
+api/base/shift-requests/	api-shift_requests_detail	horilla_api.api_views.base.views.view
+api/base/shift-requests/<int:pk>/	api-shift_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/work-type-request-export	api-work-type-request-export	horilla_api.api_views.base.views.view
+api/base/worktype-request-approve-permission-check	api-rotating-shift-create-permission-check	horilla_api.api_views.base.views.view
+api/base/worktype-requests-approve/<int:pk>/	api-worktype_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/worktype-requests-cancel/<int:pk>/	api-worktype_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/worktype-requests/	api-worktype_requests_detail	horilla_api.api_views.base.views.view
+api/base/worktype-requests/<int:pk>/	api-worktype_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/base/worktypes/	api-worktype_detail	horilla_api.api_views.base.views.view
+api/base/worktypes/<int:pk>/	api-worktype_detail_with_pk	horilla_api.api_views.base.views.view
+api/docs/	schema-docs	drf_yasg.views.view
+api/employee/disciplinary-action-type/	api-disciplinary-action-type	horilla_api.api_views.employee.views.view
+api/employee/disciplinary-action-type/<int:pk>/	api-disciplinary-action-type	horilla_api.api_views.employee.views.view
+api/employee/disciplinary-action/	api-disciplinary-action-list	horilla_api.api_views.employee.views.view
+api/employee/disciplinary-action/<int:pk>/	api-disciplinary-action-detail	horilla_api.api_views.employee.views.view
+api/employee/document-bulk-approve-reject/	api-document-bulk-approve-reject	horilla_api.api_views.employee.views.view
+api/employee/document-request-approve-reject/<int:id>/<str:status>/	api-document-request-approve-reject	horilla_api.api_views.employee.views.view
+api/employee/document-request/	api-document-request-list	horilla_api.api_views.employee.views.view
+api/employee/document-request/<int:pk>/	api-document-request-detail	horilla_api.api_views.employee.views.view
+api/employee/documents/	api-document-list	horilla_api.api_views.employee.views.view
+api/employee/documents/<int:pk>/	api-document-detail	horilla_api.api_views.employee.views.view
+api/employee/employee-archive/<int:id>/<str:is_active>/	api-employee-archive	horilla_api.api_views.employee.views.view
+api/employee/employee-bank-details/<int:pk>/	api-employee-bank-details-detail	horilla_api.api_views.employee.views.view
+api/employee/employee-bulk- archive/<str:is_active>/	api-employee-bulk-archive	horilla_api.api_views.employee.views.view
+api/employee/employee-bulk-update/	api-employee-bulk-update	horilla_api.api_views.employee.views.view
+api/employee/employee-selector/	api-employee-selector	horilla_api.api_views.employee.views.view
+api/employee/employee-type/	api-employees	horilla_api.api_views.employee.views.view
+api/employee/employee-type/<int:pk>	api-employees	horilla_api.api_views.employee.views.view
+api/employee/employee-work-info-export/	api-employee-work-info-export	horilla_api.api_views.employee.views.view
+api/employee/employee-work-info-import/	api-employee-work-info-import	horilla_api.api_views.employee.views.view
+api/employee/employee-work-information/	api-employee-work-information-list	horilla_api.api_views.employee.views.view
+api/employee/employee-work-information/<int:pk>/	api-employee-work-information-detail	horilla_api.api_views.employee.views.view
+api/employee/employees/<int:pk>/	api-employee-detail	horilla_api.api_views.employee.views.view
+api/employee/list/employees/	api-employee-list-detailed	horilla_api.api_views.employee.views.view
+api/employee/manager-check/	api-manager-check	horilla_api.api_views.employee.views.view
+api/employee/policies/	api-policy-list	horilla_api.api_views.employee.views.view
+api/employee/policies/<int:pk>/	api-policy-detail	horilla_api.api_views.employee.views.view
+api/facedetection/	face-config	facedetection.views.face_detection_config
+api/facedetection/config/		facedetection.views.view
+api/facedetection/setup/		facedetection.views.view
+api/facedetection/toggle/	face-detection-toggle	facedetection.views.enable_disable_face_detection
+api/geofencing/config/	geo-config	geofencing.views.geo_location_config
+api/geofencing/location-check/		geofencing.views.view
+api/geofencing/setup-check/		geofencing.views.view
+api/geofencing/setup/		geofencing.views.view
+api/geofencing/setup/<int:pk>/		geofencing.views.view
+api/helpdesk/attachment/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/claim-request/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/claim-request/<int:pk>/approve/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/claim-request/<int:pk>/reject/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/comment/<int:comment_id>/attachment/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/comment/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/department-manager/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/department-manager/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/faq-category/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/faq-category/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/faq/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/faq/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/faq/category/<int:category_id>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket-type/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket-type/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/<int:pk>/archive/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/<int:pk>/status/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/<int:ticket_id>/attachment/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/<int:ticket_id>/claim-request/		horilla_api.api_views.helpdesk.views.view
+api/helpdesk/ticket/<int:ticket_id>/comment/		horilla_api.api_views.helpdesk.views.view
+api/leave/allocation-approve/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/allocation-reject/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/allocation-request/		horilla_api.api_views.leave.views.view
+api/leave/allocation-request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/approve/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/assign-leave/		horilla_api.api_views.leave.views.view
+api/leave/assign-leave/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/available-leave/		horilla_api.api_views.leave.views.view
+api/leave/cancel/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/cancellation-approve/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/cancellation-reject/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/check-allocation/		horilla_api.api_views.leave.views.view
+api/leave/check-assign/		horilla_api.api_views.leave.views.view
+api/leave/check-perm/		horilla_api.api_views.leave.views.view
+api/leave/check-request/		horilla_api.api_views.leave.views.view
+api/leave/check-type/		horilla_api.api_views.leave.views.view
+api/leave/company-leave/		horilla_api.api_views.leave.views.view
+api/leave/company-leave/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/employee-leave-type/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/holiday/		horilla_api.api_views.leave.views.view
+api/leave/holiday/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/leave-type/		horilla_api.api_views.leave.views.view
+api/leave/leave-type/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/reject/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/request-bulk-action/		horilla_api.api_views.leave.views.view
+api/leave/request/		horilla_api.api_views.leave.views.view
+api/leave/request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/status/		horilla_api.api_views.leave.views.view
+api/leave/user-allocation-request/		horilla_api.api_views.leave.views.view
+api/leave/user-allocation-request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/leave/user-request/		horilla_api.api_views.leave.views.view
+api/leave/user-request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/mobile/home/	api-mobile-home	horilla_api.api_views.mobile.views.view
+api/notifications/notifications/<int:id>/		horilla_api.api_views.notifications.views.view
+api/notifications/notifications/bulk-delete-unread/		horilla_api.api_views.notifications.views.view
+api/notifications/notifications/bulk-delete/		horilla_api.api_views.notifications.views.view
+api/notifications/notifications/bulk-read/		horilla_api.api_views.notifications.views.view
+api/notifications/notifications/list/<str:type>		horilla_api.api_views.notifications.views.view
+api/offboarding/employee-task/		horilla_api.api_views.offboarding.views.view
+api/offboarding/employee-task/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/offboarding/employee/<int:employee_id>/resignation-letter/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-employee/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-employee/<int:employee_id>/employee-task/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-employee/<int:employee_id>/offboarding-note/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-employee/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-note/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-note/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-stage/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-stage/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-stage/<int:stage_id>/offboarding-employee/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-stage/<int:stage_id>/offboarding-note/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-stage/<int:stage_id>/offboarding-task/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-task/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-task/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding-task/<int:task_id>/employee-task/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding/<int:offboarding_id>/offboarding-employee/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding/<int:offboarding_id>/offboarding-stage/		horilla_api.api_views.offboarding.views.view
+api/offboarding/offboarding/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/offboarding/resignation-letter/		horilla_api.api_views.offboarding.views.view
+api/offboarding/resignation-letter/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/onboarding/candidate-stage/		horilla_api.api_views.onboarding.views.view
+api/onboarding/candidate-stage/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/onboarding/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/onboarding/candidate-task/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/onboarding/candidate/<int:candidate_id>/candidate-stage/		horilla_api.api_views.onboarding.views.view
+api/onboarding/candidate/<int:candidate_id>/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/onboarding/candidate/<int:candidate_id>/onboarding-portal/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-portal/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-portal/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-stage/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-stage/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-stage/<int:stage_id>/candidate-stage/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-stage/<int:stage_id>/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-stage/<int:stage_id>/onboarding-task/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-task/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-task/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/onboarding/onboarding-task/<int:task_id>/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/onboarding/recruitment/<int:recruitment_id>/onboarding-stage/		horilla_api.api_views.onboarding.views.view
+api/payroll/allowance		horilla_api.api_views.payroll.views.view
+api/payroll/allowance/<int:pk>		horilla_api.api_views.payroll.views.view
+api/payroll/contract/		horilla_api.api_views.payroll.views.view
+api/payroll/contract/<int:id>		horilla_api.api_views.payroll.views.view
+api/payroll/deduction		horilla_api.api_views.payroll.views.view
+api/payroll/deduction/<int:pk>		horilla_api.api_views.payroll.views.view
+api/payroll/loan-account/		horilla_api.api_views.payroll.views.view
+api/payroll/loan-account/<int:pk>		horilla_api.api_views.payroll.views.view
+api/payroll/payslip-download/<int:id>		horilla_api.api_views.payroll.views.view
+api/payroll/payslip-send-mail/		horilla_api.api_views.payroll.views.view
+api/payroll/payslip/		horilla_api.api_views.payroll.views.view
+api/payroll/payslip/<int:id>		horilla_api.api_views.payroll.views.view
+api/payroll/reimbusement-approve-reject/<int:pk>		horilla_api.api_views.payroll.views.view
+api/payroll/reimbusement/		horilla_api.api_views.payroll.views.view
+api/payroll/reimbusement/<int:pk>		horilla_api.api_views.payroll.views.view
+api/payroll/tax-bracket/		horilla_api.api_views.payroll.views.view
+api/payroll/tax-bracket/<int:pk>		horilla_api.api_views.payroll.views.view
+api/pms/anonymous-feedback/		horilla_api.api_views.pms.views.view
+api/pms/anonymous-feedback/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/answer/		horilla_api.api_views.pms.views.view
+api/pms/answer/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/bonus-point-setting/		horilla_api.api_views.pms.views.view
+api/pms/bonus-point-setting/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/comment/		horilla_api.api_views.pms.views.view
+api/pms/comment/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/employee-bonus-point/		horilla_api.api_views.pms.views.view
+api/pms/employee-bonus-point/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/employee-key-result/		horilla_api.api_views.pms.views.view
+api/pms/employee-key-result/<int:key_result_id>/key-result-feedback/		horilla_api.api_views.pms.views.view
+api/pms/employee-key-result/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/employee-objective/		horilla_api.api_views.pms.views.view
+api/pms/employee-objective/<int:employee_objective_id>/comment/		horilla_api.api_views.pms.views.view
+api/pms/employee-objective/<int:employee_objective_id>/employee-key-result/		horilla_api.api_views.pms.views.view
+api/pms/employee-objective/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/employee/<int:employee_id>/employee-bonus-point/		horilla_api.api_views.pms.views.view
+api/pms/employee/<int:employee_id>/employee-objective/		horilla_api.api_views.pms.views.view
+api/pms/employee/<int:employee_id>/feedback/		horilla_api.api_views.pms.views.view
+api/pms/feedback/		horilla_api.api_views.pms.views.view
+api/pms/feedback/<int:feedback_id>/answer/		horilla_api.api_views.pms.views.view
+api/pms/feedback/<int:feedback_id>/key-result-feedback/		horilla_api.api_views.pms.views.view
+api/pms/feedback/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/key-result-feedback/		horilla_api.api_views.pms.views.view
+api/pms/key-result-feedback/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/key-result/		horilla_api.api_views.pms.views.view
+api/pms/key-result/<int:key_result_id>/employee-key-result/		horilla_api.api_views.pms.views.view
+api/pms/key-result/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/meetings-answer/		horilla_api.api_views.pms.views.view
+api/pms/meetings-answer/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/meetings/		horilla_api.api_views.pms.views.view
+api/pms/meetings/<int:meeting_id>/meetings-answer/		horilla_api.api_views.pms.views.view
+api/pms/meetings/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/objective/		horilla_api.api_views.pms.views.view
+api/pms/objective/<int:objective_id>/employee-objective/		horilla_api.api_views.pms.views.view
+api/pms/objective/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/period/		horilla_api.api_views.pms.views.view
+api/pms/period/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/question-options/		horilla_api.api_views.pms.views.view
+api/pms/question-options/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/question-template/		horilla_api.api_views.pms.views.view
+api/pms/question-template/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/question-template/<int:template_id>/question/		horilla_api.api_views.pms.views.view
+api/pms/question/		horilla_api.api_views.pms.views.view
+api/pms/question/<int:pk>/		horilla_api.api_views.pms.views.view
+api/pms/question/<int:question_id>/answer/		horilla_api.api_views.pms.views.view
+api/pms/question/<int:question_id>/meetings-answer/		horilla_api.api_views.pms.views.view
+api/pms/question/<int:question_id>/question-options/		horilla_api.api_views.pms.views.view
+api/project/project-stage/		horilla_api.api_views.project.views.view
+api/project/project-stage/<int:pk>/		horilla_api.api_views.project.views.view
+api/project/project/		horilla_api.api_views.project.views.view
+api/project/project/<int:pk>/		horilla_api.api_views.project.views.view
+api/project/project/<int:project_id>/stage/		horilla_api.api_views.project.views.view
+api/project/project/<int:project_id>/task/		horilla_api.api_views.project.views.view
+api/project/project/<int:project_id>/timesheet/		horilla_api.api_views.project.views.view
+api/project/task/		horilla_api.api_views.project.views.view
+api/project/task/<int:pk>/		horilla_api.api_views.project.views.view
+api/project/task/<int:task_id>/timesheet/		horilla_api.api_views.project.views.view
+api/project/timesheet/		horilla_api.api_views.project.views.view
+api/project/timesheet/<int:pk>/		horilla_api.api_views.project.views.view
+api/recruitment/candidate-document-request/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate-document-request/<int:document_request_id>/candidate-document/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate-document-request/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate-document/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate-document/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate-rating/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate-rating/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:candidate_id>/candidate-document-request/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:candidate_id>/candidate-document/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:candidate_id>/candidate-rating/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:candidate_id>/interview-schedule/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:candidate_id>/rejected-candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:candidate_id>/skill-zone-candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/candidate/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/interview-schedule/		horilla_api.api_views.recruitment.views.view
+api/recruitment/interview-schedule/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/linkedin-account/		horilla_api.api_views.recruitment.views.view
+api/recruitment/linkedin-account/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/recruitment/		horilla_api.api_views.recruitment.views.view
+api/recruitment/recruitment/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/recruitment/<int:recruitment_id>/candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/recruitment/<int:recruitment_id>/stage/		horilla_api.api_views.recruitment.views.view
+api/recruitment/reject-reason/		horilla_api.api_views.recruitment.views.view
+api/recruitment/reject-reason/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/rejected-candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/rejected-candidate/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill-zone-candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill-zone-candidate/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill-zone/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill-zone/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill-zone/<int:skill_zone_id>/skill-zone-candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill/		horilla_api.api_views.recruitment.views.view
+api/recruitment/skill/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/stage/		horilla_api.api_views.recruitment.views.view
+api/recruitment/stage/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/recruitment/stage/<int:stage_id>/candidate/		horilla_api.api_views.recruitment.views.view
+api/recruitment/survey-template/		horilla_api.api_views.recruitment.views.view
+api/recruitment/survey-template/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/redoc/	schema-redoc	drf_yasg.views.view
+api/swagger/	schema-swagger-ui	drf_yasg.views.view
+api/swagger<format>/	schema-json	drf_yasg.views.view
+api/v1/asset/^asset-allocations/(?P<pk>\d+)?$	api-asset-allocation-detail	horilla_api.api_views.asset.views.view
+api/v1/asset/^asset-categories/(?P<pk>\d+)?$	api-asset-category-detail	horilla_api.api_views.asset.views.view
+api/v1/asset/^asset-lots/(?P<pk>\d+)?$	api-asset-lot-detail	horilla_api.api_views.asset.views.view
+api/v1/asset/^asset-requests/(?P<pk>\d+)?$	api-asset-request-detail	horilla_api.api_views.asset.views.view
+api/v1/asset/^assets/(?P<pk>\d+)?$	api-asset-detail	horilla_api.api_views.asset.views.view
+api/v1/asset/asset-approve/<int:pk>	api-asset-approve	horilla_api.api_views.asset.views.view
+api/v1/asset/asset-reject/<int:pk>	api-asset-reject	horilla_api.api_views.asset.views.view
+api/v1/asset/asset-return/<int:pk>	api-asset-return	horilla_api.api_views.asset.views.view
+api/v1/attendance/attendance-activity/	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-hour-account/	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-hour-account/<int:pk>/	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-request-approve/<int:pk>	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-request-cancel/<int:pk>	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-request/	api-attendance-request-view	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-request/<int:pk>	api-attendance-request-view	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-type-check/		horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance-validate/<int:pk>		horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance/	api-attendance-list	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance/<int:pk>	api-attendance-detail	horilla_api.api_views.attendance.views.view
+api/v1/attendance/attendance/list/<str:type>	api-attendance-list	horilla_api.api_views.attendance.views.view
+api/v1/attendance/checking-in		horilla_api.api_views.attendance.views.view
+api/v1/attendance/clock-in/	api-check-in	horilla_api.api_views.attendance.views.view
+api/v1/attendance/clock-out/	api-check-out	horilla_api.api_views.attendance.views.view
+api/v1/attendance/converted-mail-template		horilla_api.api_views.attendance.views.view
+api/v1/attendance/late-come-early-out-view/	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/mail-templates		horilla_api.api_views.attendance.views.view
+api/v1/attendance/my-attendance-detailed/<int:id>/		horilla_api.api_views.attendance.views.view
+api/v1/attendance/my-attendance/		horilla_api.api_views.attendance.views.view
+api/v1/attendance/offline-employee-mail-send		horilla_api.api_views.attendance.views.view
+api/v1/attendance/offline-employees/count/	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/offline-employees/list/	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/overtime-approve/<int:pk>	api-	horilla_api.api_views.attendance.views.view
+api/v1/attendance/permission-check/attendance		horilla_api.api_views.attendance.permission_views.view
+api/v1/attendance/today-attendance/	api-	horilla_api.api_views.attendance.views.view
+api/v1/auth/login/		horilla_api.api_views.auth.views.view
+api/v1/auth/logout/	api-logout	horilla_api.api_views.auth.views.view
+api/v1/auth/refresh/	api-token-refresh	horilla_api.api_views.auth.views.view
+api/v1/auth/reset-password/	api-reset-password	horilla_api.api_views.auth.views.view
+api/v1/base/announcement-view	announcement-view	horilla_api.api_views.base.views.view
+api/v1/base/announcement-view/<int:pk>	announcement-detail	horilla_api.api_views.base.views.view
+api/v1/base/capabilities/	api-capabilities	horilla_api.api_views.base.views.view
+api/v1/base/check-user-level	api-check-user-level	horilla_api.api_views.base.views.view
+api/v1/base/companies/	api-companies_detail	horilla_api.api_views.base.views.view
+api/v1/base/companies/<int:pk>/	api-companies_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/departments/	api-department_detail	horilla_api.api_views.base.views.view
+api/v1/base/departments/<int:pk>/	api-department_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/employee-shift-schedules/	api-employee_shift_schedule_detail	horilla_api.api_views.base.views.view
+api/v1/base/employee-shift-schedules/<int:pk>/	api-employee_shift_schedule_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/employee-shift/	api-employee_shift_detail	horilla_api.api_views.base.views.view
+api/v1/base/employee-shift/<int:pk>/	api-employee_shift_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/employee-tab-permission-check	api-rotating-shift-create-permission-check	horilla_api.api_views.base.views.view
+api/v1/base/individual-rotating-shifts/	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/v1/base/individual-rotating-shifts/<int:pk>	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/v1/base/individual-rotating-worktypes/	api-individual-worktype	horilla_api.api_views.base.views.view
+api/v1/base/individual-rotating-worktypes/<int:pk>	api-individual-worktype	horilla_api.api_views.base.views.view
+api/v1/base/individual-shift-request/	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/v1/base/individual-shift-request/<int:pk>	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/v1/base/individual-worktype-request/	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/v1/base/individual-worktype-request/<int:pk>	api-individual-worktype-request	horilla_api.api_views.base.views.view
+api/v1/base/job-positions/	api-job_position_detail	horilla_api.api_views.base.views.view
+api/v1/base/job-positions/<int:pk>/	api-job_position_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/job-roles/	api-job_roles_details	horilla_api.api_views.base.views.view
+api/v1/base/job-roles/<int:pk>/	api-job_roles_details_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shift-assign-bulk-archive/<str:status>	api-rotating-shift-assigns-archive	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shift-assign-bulk-delete	api-rotating-shift-assigns-bulk-delete	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shift-assign-export	api-rotating-shift-assigns-export	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shift-assigns/	api-rotating_shift_assigns_detail	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shift-assigns/<int:pk>/	api-rotating_shift_assigns_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shift-create-permission-check/<int:id>	api-rotating-shift-create-permission-check	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shifts/	api-rotating_shifts_detail	horilla_api.api_views.base.views.view
+api/v1/base/rotating-shifts/<int:pk>/	api-rotating_shifts_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/rotating-worktype-assigns/	api-rotating_worktype_assign_detail	horilla_api.api_views.base.views.view
+api/v1/base/rotating-worktype-assigns/<int:pk>/	api-rotating_worktype_assign_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/rotating-worktype-create-permission-check/<int:id>	api-rotating-worktype-create-permission-check	horilla_api.api_views.base.views.view
+api/v1/base/rotating-worktypes/	api-rotating_worktypes_detail	horilla_api.api_views.base.views.view
+api/v1/base/rotating-worktypes/<int:pk>/	api-rotating_worktypes_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-allocation/<int:id>	api-shift-request-allocation	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-approve-permission-check	api-rotating-worktype-create-permission-check	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-approve/<int:pk>	api-shift-requests-approve	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-bulk-approve	api-shift-request-bulk-approve	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-bulk-cancel	api-shift-request-bulk-cancel	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-bulk-delete	api-shift-request-bulk-delete	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-cancel/<int:pk>	api-shift-request-cancel	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-delete/<int:pk>	api-shift-request-delete	horilla_api.api_views.base.views.view
+api/v1/base/shift-request-export	api-shift-request-export	horilla_api.api_views.base.views.view
+api/v1/base/shift-requests/	api-shift_requests_detail	horilla_api.api_views.base.views.view
+api/v1/base/shift-requests/<int:pk>/	api-shift_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/work-type-request-export	api-work-type-request-export	horilla_api.api_views.base.views.view
+api/v1/base/worktype-request-approve-permission-check	api-rotating-shift-create-permission-check	horilla_api.api_views.base.views.view
+api/v1/base/worktype-requests-approve/<int:pk>/	api-worktype_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/worktype-requests-cancel/<int:pk>/	api-worktype_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/worktype-requests/	api-worktype_requests_detail	horilla_api.api_views.base.views.view
+api/v1/base/worktype-requests/<int:pk>/	api-worktype_requests_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/base/worktypes/	api-worktype_detail	horilla_api.api_views.base.views.view
+api/v1/base/worktypes/<int:pk>/	api-worktype_detail_with_pk	horilla_api.api_views.base.views.view
+api/v1/branding/config/	hris-branding-config	hris_branding.api_views.view
+api/v1/docs/	schema-docs	drf_yasg.views.view
+api/v1/employee/disciplinary-action-type/	api-disciplinary-action-type	horilla_api.api_views.employee.views.view
+api/v1/employee/disciplinary-action-type/<int:pk>/	api-disciplinary-action-type	horilla_api.api_views.employee.views.view
+api/v1/employee/disciplinary-action/	api-disciplinary-action-list	horilla_api.api_views.employee.views.view
+api/v1/employee/disciplinary-action/<int:pk>/	api-disciplinary-action-detail	horilla_api.api_views.employee.views.view
+api/v1/employee/document-bulk-approve-reject/	api-document-bulk-approve-reject	horilla_api.api_views.employee.views.view
+api/v1/employee/document-request-approve-reject/<int:id>/<str:status>/	api-document-request-approve-reject	horilla_api.api_views.employee.views.view
+api/v1/employee/document-request/	api-document-request-list	horilla_api.api_views.employee.views.view
+api/v1/employee/document-request/<int:pk>/	api-document-request-detail	horilla_api.api_views.employee.views.view
+api/v1/employee/documents/	api-document-list	horilla_api.api_views.employee.views.view
+api/v1/employee/documents/<int:pk>/	api-document-detail	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-archive/<int:id>/<str:is_active>/	api-employee-archive	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-bank-details/<int:pk>/	api-employee-bank-details-detail	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-bulk- archive/<str:is_active>/	api-employee-bulk-archive	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-bulk-update/	api-employee-bulk-update	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-selector/	api-employee-selector	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-type/	api-employees	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-type/<int:pk>	api-employees	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-work-info-export/	api-employee-work-info-export	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-work-info-import/	api-employee-work-info-import	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-work-information/	api-employee-work-information-list	horilla_api.api_views.employee.views.view
+api/v1/employee/employee-work-information/<int:pk>/	api-employee-work-information-detail	horilla_api.api_views.employee.views.view
+api/v1/employee/employees/<int:pk>/	api-employee-detail	horilla_api.api_views.employee.views.view
+api/v1/employee/list/employees/	api-employee-list-detailed	horilla_api.api_views.employee.views.view
+api/v1/employee/manager-check/	api-manager-check	horilla_api.api_views.employee.views.view
+api/v1/employee/policies/	api-policy-list	horilla_api.api_views.employee.views.view
+api/v1/employee/policies/<int:pk>/	api-policy-detail	horilla_api.api_views.employee.views.view
+api/v1/helpdesk/attachment/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/claim-request/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/claim-request/<int:pk>/approve/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/claim-request/<int:pk>/reject/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/comment/<int:comment_id>/attachment/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/comment/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/department-manager/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/department-manager/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/faq-category/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/faq-category/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/faq/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/faq/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/faq/category/<int:category_id>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket-type/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket-type/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/<int:pk>/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/<int:pk>/archive/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/<int:pk>/status/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/<int:ticket_id>/attachment/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/<int:ticket_id>/claim-request/		horilla_api.api_views.helpdesk.views.view
+api/v1/helpdesk/ticket/<int:ticket_id>/comment/		horilla_api.api_views.helpdesk.views.view
+api/v1/leave/allocation-approve/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/allocation-reject/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/allocation-request/		horilla_api.api_views.leave.views.view
+api/v1/leave/allocation-request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/approve/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/assign-leave/		horilla_api.api_views.leave.views.view
+api/v1/leave/assign-leave/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/available-leave/		horilla_api.api_views.leave.views.view
+api/v1/leave/cancel/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/cancellation-approve/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/cancellation-reject/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/check-allocation/		horilla_api.api_views.leave.views.view
+api/v1/leave/check-assign/		horilla_api.api_views.leave.views.view
+api/v1/leave/check-perm/		horilla_api.api_views.leave.views.view
+api/v1/leave/check-request/		horilla_api.api_views.leave.views.view
+api/v1/leave/check-type/		horilla_api.api_views.leave.views.view
+api/v1/leave/company-leave/		horilla_api.api_views.leave.views.view
+api/v1/leave/company-leave/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/employee-leave-type/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/holiday/		horilla_api.api_views.leave.views.view
+api/v1/leave/holiday/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/leave-type/		horilla_api.api_views.leave.views.view
+api/v1/leave/leave-type/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/reject/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/request-bulk-action/		horilla_api.api_views.leave.views.view
+api/v1/leave/request/		horilla_api.api_views.leave.views.view
+api/v1/leave/request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/status/		horilla_api.api_views.leave.views.view
+api/v1/leave/user-allocation-request/		horilla_api.api_views.leave.views.view
+api/v1/leave/user-allocation-request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/leave/user-request/		horilla_api.api_views.leave.views.view
+api/v1/leave/user-request/<int:pk>/		horilla_api.api_views.leave.views.view
+api/v1/mobile/home/	api-mobile-home	horilla_api.api_views.mobile.views.view
+api/v1/notifications/notifications/<int:id>/		horilla_api.api_views.notifications.views.view
+api/v1/notifications/notifications/bulk-delete-unread/		horilla_api.api_views.notifications.views.view
+api/v1/notifications/notifications/bulk-delete/		horilla_api.api_views.notifications.views.view
+api/v1/notifications/notifications/bulk-read/		horilla_api.api_views.notifications.views.view
+api/v1/notifications/notifications/list/<str:type>		horilla_api.api_views.notifications.views.view
+api/v1/offboarding/employee-task/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/employee-task/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/employee/<int:employee_id>/resignation-letter/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-employee/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-employee/<int:employee_id>/employee-task/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-employee/<int:employee_id>/offboarding-note/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-employee/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-note/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-note/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-stage/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-stage/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-stage/<int:stage_id>/offboarding-employee/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-stage/<int:stage_id>/offboarding-note/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-stage/<int:stage_id>/offboarding-task/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-task/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-task/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding-task/<int:task_id>/employee-task/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding/<int:offboarding_id>/offboarding-employee/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding/<int:offboarding_id>/offboarding-stage/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/offboarding/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/resignation-letter/		horilla_api.api_views.offboarding.views.view
+api/v1/offboarding/resignation-letter/<int:pk>/		horilla_api.api_views.offboarding.views.view
+api/v1/onboarding/candidate-stage/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/candidate-stage/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/candidate-task/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/candidate/<int:candidate_id>/candidate-stage/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/candidate/<int:candidate_id>/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/candidate/<int:candidate_id>/onboarding-portal/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-portal/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-portal/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-stage/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-stage/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-stage/<int:stage_id>/candidate-stage/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-stage/<int:stage_id>/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-stage/<int:stage_id>/onboarding-task/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-task/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-task/<int:pk>/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/onboarding-task/<int:task_id>/candidate-task/		horilla_api.api_views.onboarding.views.view
+api/v1/onboarding/recruitment/<int:recruitment_id>/onboarding-stage/		horilla_api.api_views.onboarding.views.view
+api/v1/payroll/allowance		horilla_api.api_views.payroll.views.view
+api/v1/payroll/allowance/<int:pk>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/contract/		horilla_api.api_views.payroll.views.view
+api/v1/payroll/contract/<int:id>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/deduction		horilla_api.api_views.payroll.views.view
+api/v1/payroll/deduction/<int:pk>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/loan-account/		horilla_api.api_views.payroll.views.view
+api/v1/payroll/loan-account/<int:pk>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/payslip-download/<int:id>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/payslip-send-mail/		horilla_api.api_views.payroll.views.view
+api/v1/payroll/payslip/		horilla_api.api_views.payroll.views.view
+api/v1/payroll/payslip/<int:id>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/reimbusement-approve-reject/<int:pk>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/reimbusement/		horilla_api.api_views.payroll.views.view
+api/v1/payroll/reimbusement/<int:pk>		horilla_api.api_views.payroll.views.view
+api/v1/payroll/tax-bracket/		horilla_api.api_views.payroll.views.view
+api/v1/payroll/tax-bracket/<int:pk>		horilla_api.api_views.payroll.views.view
+api/v1/pms/anonymous-feedback/		horilla_api.api_views.pms.views.view
+api/v1/pms/anonymous-feedback/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/answer/		horilla_api.api_views.pms.views.view
+api/v1/pms/answer/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/bonus-point-setting/		horilla_api.api_views.pms.views.view
+api/v1/pms/bonus-point-setting/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/comment/		horilla_api.api_views.pms.views.view
+api/v1/pms/comment/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-bonus-point/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-bonus-point/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-key-result/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-key-result/<int:key_result_id>/key-result-feedback/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-key-result/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-objective/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-objective/<int:employee_objective_id>/comment/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-objective/<int:employee_objective_id>/employee-key-result/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee-objective/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee/<int:employee_id>/employee-bonus-point/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee/<int:employee_id>/employee-objective/		horilla_api.api_views.pms.views.view
+api/v1/pms/employee/<int:employee_id>/feedback/		horilla_api.api_views.pms.views.view
+api/v1/pms/feedback/		horilla_api.api_views.pms.views.view
+api/v1/pms/feedback/<int:feedback_id>/answer/		horilla_api.api_views.pms.views.view
+api/v1/pms/feedback/<int:feedback_id>/key-result-feedback/		horilla_api.api_views.pms.views.view
+api/v1/pms/feedback/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/key-result-feedback/		horilla_api.api_views.pms.views.view
+api/v1/pms/key-result-feedback/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/key-result/		horilla_api.api_views.pms.views.view
+api/v1/pms/key-result/<int:key_result_id>/employee-key-result/		horilla_api.api_views.pms.views.view
+api/v1/pms/key-result/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/meetings-answer/		horilla_api.api_views.pms.views.view
+api/v1/pms/meetings-answer/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/meetings/		horilla_api.api_views.pms.views.view
+api/v1/pms/meetings/<int:meeting_id>/meetings-answer/		horilla_api.api_views.pms.views.view
+api/v1/pms/meetings/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/objective/		horilla_api.api_views.pms.views.view
+api/v1/pms/objective/<int:objective_id>/employee-objective/		horilla_api.api_views.pms.views.view
+api/v1/pms/objective/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/period/		horilla_api.api_views.pms.views.view
+api/v1/pms/period/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/question-options/		horilla_api.api_views.pms.views.view
+api/v1/pms/question-options/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/question-template/		horilla_api.api_views.pms.views.view
+api/v1/pms/question-template/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/question-template/<int:template_id>/question/		horilla_api.api_views.pms.views.view
+api/v1/pms/question/		horilla_api.api_views.pms.views.view
+api/v1/pms/question/<int:pk>/		horilla_api.api_views.pms.views.view
+api/v1/pms/question/<int:question_id>/answer/		horilla_api.api_views.pms.views.view
+api/v1/pms/question/<int:question_id>/meetings-answer/		horilla_api.api_views.pms.views.view
+api/v1/pms/question/<int:question_id>/question-options/		horilla_api.api_views.pms.views.view
+api/v1/project/project-stage/		horilla_api.api_views.project.views.view
+api/v1/project/project-stage/<int:pk>/		horilla_api.api_views.project.views.view
+api/v1/project/project/		horilla_api.api_views.project.views.view
+api/v1/project/project/<int:pk>/		horilla_api.api_views.project.views.view
+api/v1/project/project/<int:project_id>/stage/		horilla_api.api_views.project.views.view
+api/v1/project/project/<int:project_id>/task/		horilla_api.api_views.project.views.view
+api/v1/project/project/<int:project_id>/timesheet/		horilla_api.api_views.project.views.view
+api/v1/project/task/		horilla_api.api_views.project.views.view
+api/v1/project/task/<int:pk>/		horilla_api.api_views.project.views.view
+api/v1/project/task/<int:task_id>/timesheet/		horilla_api.api_views.project.views.view
+api/v1/project/timesheet/		horilla_api.api_views.project.views.view
+api/v1/project/timesheet/<int:pk>/		horilla_api.api_views.project.views.view
+api/v1/recruitment/candidate-document-request/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate-document-request/<int:document_request_id>/candidate-document/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate-document-request/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate-document/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate-document/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate-rating/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate-rating/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:candidate_id>/candidate-document-request/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:candidate_id>/candidate-document/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:candidate_id>/candidate-rating/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:candidate_id>/interview-schedule/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:candidate_id>/rejected-candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:candidate_id>/skill-zone-candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/candidate/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/interview-schedule/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/interview-schedule/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/linkedin-account/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/linkedin-account/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/recruitment/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/recruitment/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/recruitment/<int:recruitment_id>/candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/recruitment/<int:recruitment_id>/stage/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/reject-reason/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/reject-reason/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/rejected-candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/rejected-candidate/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill-zone-candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill-zone-candidate/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill-zone/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill-zone/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill-zone/<int:skill_zone_id>/skill-zone-candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/skill/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/stage/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/stage/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/stage/<int:stage_id>/candidate/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/survey-template/		horilla_api.api_views.recruitment.views.view
+api/v1/recruitment/survey-template/<int:pk>/		horilla_api.api_views.recruitment.views.view
+api/v1/redoc/	schema-redoc	drf_yasg.views.view
+api/v1/swagger/	schema-swagger-ui	drf_yasg.views.view
+api/v1/swagger<format>/	schema-json	drf_yasg.views.view

@@ -1,0 +1,57 @@
+{% load static i18n %}
+<!DOCTYPE html>
+<html lang="{{ LANGUAGE_CODE|default:'id' }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% blocktrans %}Company Branding{% endblocktrans %} — {{ branding.application_name }}</title>
+    {% include "hris_branding/branding_head.html" %}
+    <link rel="stylesheet" href="{% static 'build/css/style.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="oh-wrapper">
+    <main class="container-fluid p-4">
+        <a href="{% url 'settings' %}" class="btn btn-link mb-3">← {% trans "Back to Settings" %}</a>
+        <h1 class="h3 mb-1">{% trans "Company Branding" %}</h1>
+        <p class="text-muted">{% trans "Upload a logo and favicon source. Generated variants and cache versions are managed automatically." %}</p>
+
+        {% for message in messages %}
+            <div class="oh-alert oh-alert--{{ message.tags }}">{{ message }}</div>
+        {% endfor %}
+
+        <div class="row mt-4">
+            <div class="col-lg-7">
+                <div class="card p-3">
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+                        {{ form.as_p }}
+                        <button type="submit" class="btn btn-primary mt-2">{% trans "Save branding" %}</button>
+                    </form>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <div class="card p-3">
+                    <h2 class="h5">{% trans "Live preview" %}</h2>
+                    <p><strong>{% trans "Application" %}:</strong> {{ branding.application_name }}</p>
+                    <p><strong>{% trans "Theme color" %}:</strong> <code>{{ branding.theme_color }}</code></p>
+                    <p><strong>{% trans "Cache version" %}:</strong> {{ branding.version }}</p>
+                    {% if branding.logo_url %}<img src="{{ branding.logo_url }}" alt="{% trans 'Logo preview' %}" height="48">{% endif %}
+                    <div class="d-flex gap-3 align-items-center mt-3">
+                        {% if branding.favicon_16_url %}<img src="{{ branding.favicon_16_url }}" width="16" height="16" alt="16">{% endif %}
+                        {% if branding.favicon_32_url %}<img src="{{ branding.favicon_32_url }}" width="32" height="32" alt="32">{% endif %}
+                        {% if branding.favicon_48_url %}<img src="{{ branding.favicon_48_url }}" width="48" height="48" alt="48">{% endif %}
+                        {% if branding.apple_touch_icon_url %}<img src="{{ branding.apple_touch_icon_url }}" width="60" height="60" alt="Apple touch icon">{% endif %}
+                    </div>
+                    <form method="post" action="{% url 'hris-branding-reset' profile.pk %}" class="mt-4">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-outline-danger"
+                                onclick="return confirm('{% trans "Reset all branding to defaults?" %}');">
+                            {% trans "Reset to default" %}
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

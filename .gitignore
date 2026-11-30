@@ -1,0 +1,63 @@
+# Python / Django
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+*.sqlite3
+*.log
+
+# Environment and secrets (never commit production values)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+!*.keystore.example
+secrets/
+
+# Django runtime assets
+backend/staticfiles/
+backend/media/*
+!backend/media/.gitkeep
+backend/static/root/
+
+# Node / frontend build artifacts
+node_modules/
+npm-debug.log*
+
+# Flutter / Dart
+.dart_tool/
+.packages
+.pub-cache/
+*.class
+coverage/
+mobile/horilla_mobile/.dart_tool/
+mobile/horilla_mobile/build/
+mobile/horilla_mobile/.idea/
+mobile/horilla_mobile/android/.gradle/
+mobile/horilla_mobile/android/app/build/
+mobile/horilla_mobile/ios/Pods/
+mobile/horilla_mobile/ios/.symlinks/
+mobile/horilla_mobile/ios/Runner.xcworkspace/xcuserdata/
+mobile/horilla_mobile/ios/Runner.xcodeproj/xcuserdata/
+
+# Docker / backup artifacts
+*.dump
+*.sql.gz
+backups/
+!infrastructure/scripts/
+tmp/
+
+# Editor / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

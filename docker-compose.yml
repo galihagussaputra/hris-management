@@ -1,0 +1,102 @@
+name: hris-management
+
+services:
+  web:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DEBUG: "1"
+      HORILLA_ENV: development
+      DATABASE_URL: ${DATABASE_URL:-postgres://hris_user:hris_pass@db:5432/hris_management}
+      REDIS_URL: ${REDIS_URL:-redis://:hris_pass@redis:6379/0}
+      DB_INIT_PASSWORD: ${DB_INIT_PASSWORD:-dev-init-password-change-in-production}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+      - staticfiles:/app/staticfiles
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health/"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10m
+    restart: unless-stopped
+
+  scheduler:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    env_file:
+      - .env
+    environment:
+      DEBUG: "1"
+      HORILLA_ENV: development
+      HORILLA_SKIP_RELEASE_TASKS: "1"
+      DATABASE_URL: ${DATABASE_URL:-postgres://hris_user:hris_pass@db:5432/hris_management}
+      REDIS_URL: ${REDIS_URL:-redis://:hris_pass@redis:6379/0}
+    command: python manage.py run_scheduler
+    volumes:
+      - ./backend:/app
+      - staticfiles:/app/staticfiles
+      - media:/app/media
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    deploy:
+      replicas: 1
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-hris_management}
+      POSTGRES_USER: ${POSTGRES_USER:-hris_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-hris_pass}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-hris_user} -d ${POSTGRES_DB:-hris_management}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-hris_pass}
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli -a ${REDIS_PASSWORD:-hris_pass} ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  nginx:
+    image: nginx:alpine
+    profiles: ["production"]
+    ports:
+      - "80:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - staticfiles:/var/www/static:ro
+    depends_on:
+      web:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  redis_data:
+  staticfiles:
+  media:

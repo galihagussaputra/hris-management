@@ -1,0 +1,14 @@
+{% load static %}
+{% comment %} HRIS Management (2026-11-30): single centralized branding head. Do not add favicon/theme tags elsewhere. {% endcomment %}
+{% static 'favicons/favicon.ico' as fallback_ico %}
+{% static 'favicons/favicon-16x16.png' as fallback_16 %}
+{% static 'favicons/favicon-32x32.png' as fallback_32 %}
+{% static 'hris_branding/favicon-48x48.png' as fallback_48 %}
+{% static 'favicons/apple-touch-icon.png' as fallback_apple %}
+<meta name="theme-color" content="{{ hris_branding.theme_color|default:'#0d6efd' }}">
+<meta name="msapplication-TileColor" content="{{ hris_branding.theme_color|default:'#0d6efd' }}">
+<link rel="icon" type="image/x-icon" href="{{ hris_branding.favicon_ico_url|default:fallback_ico }}">
+<link rel="icon" type="image/png" sizes="16x16" href="{{ hris_branding.favicon_16_url|default:fallback_16 }}">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ hris_branding.favicon_32_url|default:fallback_32 }}">
+<link rel="icon" type="image/png" sizes="48x48" href="{{ hris_branding.favicon_48_url|default:fallback_48 }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ hris_branding.apple_touch_icon_url|default:fallback_apple }}">

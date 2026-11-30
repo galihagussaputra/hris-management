@@ -1,0 +1,24 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<h1>{% trans "Branding preview" %}: {{ original }}</h1>
+<table class="table">
+    <tr><th>{% trans "Application name" %}</th><td>{{ branding.application_name }}</td></tr>
+    <tr><th>{% trans "Theme color" %}</th><td><code>{{ branding.theme_color }}</code></td></tr>
+    <tr><th>{% trans "Cache version" %}</th><td>{{ branding.version }}</td></tr>
+</table>
+<div class="d-flex gap-3 align-items-center">
+    {% if branding.logo_url %}<img src="{{ branding.logo_url }}" height="64" alt="{% trans 'Logo' %}">{% endif %}
+    {% if branding.favicon_16_url %}<img src="{{ branding.favicon_16_url }}" width="16" height="16" alt="16">{% endif %}
+    {% if branding.favicon_32_url %}<img src="{{ branding.favicon_32_url }}" width="32" height="32" alt="32">{% endif %}
+    {% if branding.favicon_48_url %}<img src="{{ branding.favicon_48_url }}" width="48" height="48" alt="48">{% endif %}
+    {% if branding.apple_touch_icon_url %}<img src="{{ branding.apple_touch_icon_url }}" width="60" height="60" alt="{% trans 'Apple touch icon' %}">{% endif %}
+</div>
+<p>
+    <a class="btn btn-primary" href="{% url 'admin:hris_branding_brandingprofile_change' original.pk %}">{% trans "Edit branding" %}</a>
+    <form method="post" action="{% url 'admin:hris_branding_brandingprofile_reset' original.pk %}" style="display:inline">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-danger" onclick="return confirm('{% trans 'Reset all branding to defaults?' %}');">{% trans "Reset to default" %}</button>
+    </form>
+</p>
+{% endblock %}
