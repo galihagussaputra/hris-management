@@ -10,6 +10,10 @@ services:
     environment:
       DEBUG: "1"
       HORILLA_ENV: development
+      # Release tasks must run exactly once (web only). The shared .env may set
+      # HORILLA_SKIP_RELEASE_TASKS=1 for scheduler containers, so override it
+      # here rather than relying on env_file precedence.
+      HORILLA_SKIP_RELEASE_TASKS: "0"
       DATABASE_URL: ${DATABASE_URL:-postgres://hris_user:hris_pass@db:5432/hris_management}
       REDIS_URL: ${REDIS_URL:-redis://:hris_pass@redis:6379/0}
       DB_INIT_PASSWORD: ${DB_INIT_PASSWORD:-dev-init-password-change-in-production}
@@ -54,6 +58,16 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
+      # Wait until web has finished migrations: run_scheduler queries Django
+      # tables immediately and otherwise logs UndefinedTable errors on a
+      # clean database.
+      web:
+        condition: service_healthy
+    # The image HEALTHCHECK targets the gunicorn web endpoint; run_scheduler
+    # does not serve HTTP. Disable the inherited probe instead of reporting a
+    # permanently starting/unhealthy scheduler.
+    healthcheck:
+      test: ["NONE"]
     restart: unless-stopped
     deploy:
       replicas: 1

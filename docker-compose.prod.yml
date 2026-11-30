@@ -25,6 +25,8 @@ services:
       REDIS_URL: ${REDIS_URL:?Set REDIS_URL in .env}
       SECURE_SSL_REDIRECT: ${SECURE_SSL_REDIRECT:-0}
       HORILLA_TRUSTED_PROXIES: ${HORILLA_TRUSTED_PROXIES:-nginx}
+      # Web owns migrations and collectstatic; override any shared .env value.
+      HORILLA_SKIP_RELEASE_TASKS: "0"
       TIME_ZONE: ${TIME_ZONE:-Asia/Jakarta}
       LANGUAGE_CODE: ${LANGUAGE_CODE:-id}
     volumes: !override
@@ -51,6 +53,9 @@ services:
       LANGUAGE_CODE: ${LANGUAGE_CODE:-id}
     volumes: !override
       - media:/app/media
+    # run_scheduler is not an HTTP service; disable the image's web probe.
+    healthcheck:
+      test: ["NONE"]
     deploy:
       replicas: 1
 

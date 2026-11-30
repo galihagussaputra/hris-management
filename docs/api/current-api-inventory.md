@@ -1,4 +1,4 @@
-# Current API Inventory — Horilla HRMS 2.4.0
+# Current API Inventory — HRIS Management (Horilla HRMS 2.4.0 baseline)
 
 Phase 0 evidence record, 2026-11-27; updated 2026-11-30 with the first-party branding route. Source: vendored backend at tag `2.4.0` (`backend/`). This documents the **upstream baseline**, not a new HRIS Management contract, except where a first-party addition is explicitly marked. Every route listed was verified from Django's URL resolver or the named source file; no README assumption is used. A machine-readable resolver dump is in [`route-inventory.tsv`](route-inventory.tsv).
 
@@ -131,6 +131,21 @@ django-axes: 5 failures / 30 minutes, lockout key `(username, ip_address)`, trus
 
 ## 9. Test evidence status
 
-- Route inventory: **PASS** — resolver dump produced 695 lines on 2026-11-27; see `docs/api/route-inventory.tsv`.
-- Source-based auth/permission review: **PASS** — 28 upstream API test files / 150 test methods inventoried; execution result recorded in `docs/testing/test-results.md`.
+- Route inventory: **PASS** — resolver dump originally produced 695 rows on 2026-11-27; regenerated on 2026-11-30 to **696 rows** after adding the first-party `api/v1/branding/config/` route; see `docs/api/route-inventory.tsv`.
+- Source-based auth/permission review: **PASS** — 28 upstream API test files / 150 test methods inventoried; execution result (150 tests, `OK`) recorded in `docs/testing/test-results.md`.
 - Live mobile/backend contract tests: **NOT TESTED** (Phase 4 gate).
+
+## 10. Runtime verification of the first-party branding route (2026-11-30)
+
+`GET /api/v1/branding/config/` is the only first-party addition to the baseline inventory and was exercised against the running Docker stack, not just the test client:
+
+| Check | Result |
+|---|---|
+| Anonymous `GET /api/v1/branding/config/` | HTTP 200; flat payload with `application_name`, `company_name`, six asset URLs, `theme_color`, `version` (`backend/hris_branding/serializers.py:8-23`) |
+| Default profile | `application_name="HRIS Management"`, `theme_color="#0d6efd"`, static fallback favicon URLs, `version=1` |
+| After saving a custom default profile | Custom name and `#123abc` returned; generated `/media/hris_branding/...?v=1` URLs |
+| After theme change to `#456def` | `version=2`; all asset URLs changed to `?v=2` (cache invalidation) |
+| After `docker compose restart web` | Payload unchanged, confirming database/media persistence |
+| Generated asset request (anonymous) | HTTP 200 `image/png` after the narrow `hris_branding/` public-media prefix fix; hidden `.generated_secret_key` still HTTP 404 |
+
+Contract test evidence: `docs/testing/test-results.md` B-04/B-06/B-07. This does **not** replace the Phase 4 mobile contract gate, which remains **NOT TESTED**.

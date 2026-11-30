@@ -8869,6 +8869,12 @@ def protected_media(request, path):
         "base/icon/",
         "base/company/icon/",
         "recruitment/candidate/profile/",
+        # First-party (HRIS Management, 2026-11-30): generated favicons and
+        # company logos are rendered on the anonymous login screen and mobile
+        # cold start, so they must be readable before authentication. All files
+        # in this directory come from the validated hris_branding upload
+        # pipeline; active SVG content is still forced to download below.
+        "hris_branding/",
     )
 
     # Prevent path traversal

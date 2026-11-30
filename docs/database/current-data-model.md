@@ -1,4 +1,4 @@
-# Current Data Model — Horilla HRMS 2.4.0 baseline
+# Current Data Model — HRIS Management (Horilla HRMS 2.4.0 baseline)
 
 Phase 0 evidence record. Source: actual clone at tag `2.4.0`, commit `6c15617`. Counts were produced by inspecting app packages and migrations, not from documentation.
 

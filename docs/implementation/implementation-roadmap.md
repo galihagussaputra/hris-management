@@ -1,6 +1,6 @@
 # Implementation Roadmap — HRIS Management
 
-Version: Phase 0 draft, 2026-11-27.
+Version: Phase 0 draft 2026-11-27; verification addendum 2026-11-30.
 Status legend (used throughout this project): **PASS**, **CONDITIONAL PASS**, **FAIL**, **NOT TESTED**.
 
 ## Guiding constraints
@@ -90,13 +90,21 @@ Each item: identify gap → migration → service + server validation → tests 
 
 | Phase | Status | Evidence / deviation |
 |---|---|---|
-| Phase 0 — discovery | PASS | All audit documents complete; see `docs/testing/test-results.md` F-01…F-09 |
-| Phase 1 — foundation | PASS (runtime startup NOT TESTED) | Repository, Compose syntax, deps, system check and migration drift verified; clean-container startup pending Docker runtime verification |
-| Phase 2 — branding | PARTIAL — core branding PASS, design tokens NOT TESTED | `hris_branding` app, safe pipeline, centralized template include, admin/Settings UI, reset and 15 tests PASS (B-04). Instead of a separate `BrandingAsset` table, generated variants are versioned fields on `BrandingProfile` with a monotonic `version` column; this keeps one configuration row and still cache-busts every URL. Design-system token work (item 7) and full browser reload/logout/login/restart walkthrough (A-03) remain open. |
-| Phase 3 — Core HRMS | NOT STARTED | No first-party HR workflow apps yet |
+| Phase 0 — discovery | PASS | All audit documents complete; see `docs/testing/test-results.md` F-01…F-10 |
+| Phase 1 — foundation | PASS | Repository, Compose syntax, deps, system check and migration drift verified; 2026-11-30 clean-container startup, 329 migrations and health/readiness verified (B-03, F-10). Two runtime defects found and fixed: release tasks were skipped in web, and the scheduler started before migrations with an inherited web-only healthcheck. |
+| Phase 2 — branding | PARTIAL — core branding + runtime PASS, design tokens and browser walkthrough NOT TESTED | `hris_branding` app, safe pipeline, centralized template include, admin/Settings UI, reset and **19 tests PASS** (B-04). Runtime checks B-06/B-07 verified the API, login head, cache-busted variants and restart persistence; a protected-media gap for generated assets was found and fixed (logged in `UPSTREAM.md`). Instead of a separate `BrandingAsset` table, generated variants are versioned fields on `BrandingProfile` with a monotonic `version` column; this keeps one configuration row and still cache-busts every URL. Design-system token work (item 7) and full browser reload/logout/login/restart walkthrough (A-03) remain open. |
+| Phase 3 — Core HRMS | NOT STARTED (discovery complete, awaiting approval) | No first-party HR workflow apps yet. Employee/identity/org/movement gap analysis is recorded in `docs/database/employee-model-audit.md`; no Phase 3 application code has been changed. |
 | Phase 4 — API and mobile | NOT STARTED | Mobile toolchain unavailable locally; contract tests pending |
 | Phase 5 — Security and QA | NOT STARTED | Upstream API suite PASS (B-01); targeted isolation suite pending |
-| Phase 6 — Production readiness | NOT STARTED | Compose syntax PASS; runtime, backup/restore and monitoring pending |
+| Phase 6 — Production readiness | PARTIAL — backup drill PASS | Compose dev/prod syntax PASS (F-08/F-10); backup/restore drill PASS (A-04); production overlay runtime, TLS, monitoring and dependency/security scans pending (A-05) |
+
+### Runtime verification addendum (2026-11-30)
+
+- Full dev stack: `web`, `scheduler`, `db`, `redis` all up; `db`/`redis`/`web` healthy, scheduler running with its inherited web healthcheck disabled (it is not an HTTP service).
+- `HORILLA_SKIP_RELEASE_TASKS=1` in the shared `.env` originally skipped migrations; both Compose files now override it to `0` for **web only**. Scheduler waits for `web: service_healthy` to avoid `UndefinedTable` races on a clean database.
+- Branding runtime: public config API, login head, generated variants, version bump and restart persistence verified (B-06/B-07). Generated assets under `/media/hris_branding/` were initially blocked by upstream protected media; a narrow public prefix was added and logged in `UPSTREAM.md`, with regression tests.
+- Backup/restore drill on scratch database and scratch media volume passed (A-04); the reproducible script is `scripts/backup_restore_drill.sh`.
+- Product naming: product-facing documents lead with **HRIS Management**; upstream names remain only in attribution, provenance and technical baseline evidence. Upstream licences, notices and modification log are untouched.
 
 ## Current blockers / risks
 

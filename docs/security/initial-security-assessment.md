@@ -1,4 +1,4 @@
-# Initial Security Assessment — Horilla 2.4.0 + Horilla Mobile master
+# Initial Security Assessment — HRIS Management (Horilla 2.4.0 + Horilla Mobile master baseline)
 
 Phase 0 evidence record, 2026-11-27. Sources: actual upstream files; no claim here is based on README text alone. This is a baseline, not a claim that the delivered system is secure.
 

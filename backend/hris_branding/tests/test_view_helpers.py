@@ -52,3 +52,20 @@ class BrandingViewHelperTests(TestCase):
         self.profile.refresh_from_db()
         self.assertEqual(self.profile.theme_color, default_theme_color())
         self.assertFalse(self.profile.logo.name)
+
+    def test_generated_branding_asset_is_public(self):
+        # Login and mobile cold start need favicons before authentication.
+        response = self.client.get(self.profile.favicon_48.url)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/png")
+
+    def test_hidden_media_remains_protected(self):
+        from pathlib import Path
+
+        from django.conf import settings
+
+        secret = Path(settings.MEDIA_ROOT) / ".generated_secret_key"
+        secret.parent.mkdir(parents=True, exist_ok=True)
+        secret.write_text("not-a-real-key", encoding="utf-8")
+        response = self.client.get("/media/.generated_secret_key")
+        self.assertEqual(response.status_code, 404)

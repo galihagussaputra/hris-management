@@ -2,7 +2,7 @@
 
 Enterprise Human Resource Information System based on the official Horilla HRMS and Horilla HR Mobile projects.
 
-> Status: Phase 0 and Phase 1 complete; Phase 2 (dynamic company branding) implemented and unit/API tested. Remaining phases and unverified areas are explicitly listed in `docs/testing/test-results.md`. Only capabilities with recorded test evidence are described as complete.
+> Status: Phase 0 and Phase 1 complete; Phase 2 dynamic branding implemented, unit/API tested and verified at runtime (clean database, health/readiness, branding API, restart persistence and backup/restore drill). Design-system tokens, the full browser walkthrough, Flutter checks and later phases remain open or NOT TESTED in `docs/testing/test-results.md`. Only capabilities with recorded test evidence are described as complete.
 
 ## Repository layout
 

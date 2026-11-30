@@ -67,6 +67,14 @@ Back up at minimum:
 
 A restore drill on a scratch database and scratch media volume is mandatory before the backup gate can be marked PASS. Document the drill command and result in `docs/testing/test-results.md`; never test a restore directly against production.
 
+`scripts/backup_restore_drill.sh` automates the drill: it dumps the live database read-only, restores into a scratch database, compares row counts on representative tables, archives the media volume, restores it into a scratch volume, compares file manifests and removes the scratch resources. It was executed successfully on 2026-11-30 (A-04). Example:
+
+```bash
+COMPOSE="docker compose" ./scripts/backup_restore_drill.sh
+```
+
+The web service owns migrations (`HORILLA_SKIP_RELEASE_TASKS=0`); the scheduler skips release tasks, waits for web to be healthy and has the image's web-only healthcheck disabled because `run_scheduler` does not serve HTTP.
+
 ## 7. Security checklist
 
 - [ ] Production gate accepts settings (`DEBUG=0`, real secret, explicit hosts).

@@ -15,6 +15,7 @@ Evidence log. Statuses: **PASS**, **CONDITIONAL PASS**, **FAIL**, **NOT TESTED**
 | F-07 | Development Compose syntax | `docker compose config -q` | Exit 0 using a temporary uncommitted `.env` copied from `.env.example` | PASS |
 | F-08 | Production Compose overlay syntax | `docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q` | Exit 0 with the same temporary `.env` | PASS |
 | F-09 | Vendored source integrity | `rsync -a` excluding `.git`/`__pycache__` | `backend/` 106 MB, `mobile/` 5.3 MB; upstream LICENSE/CHANGELOG/SECURITY retained; no git metadata copied | PASS |
+| F-10 | Compose re-validation after runtime fixes | `docker-compose config -q` for dev and prod overlay, 2026-11-30 | Exit 0 for both after adding web-only release-task override, scheduler `depends_on: web: service_healthy` and scheduler healthcheck disable | PASS |
 
 ## 2. Backend test execution
 
@@ -22,9 +23,12 @@ Evidence log. Statuses: **PASS**, **CONDITIONAL PASS**, **FAIL**, **NOT TESTED**
 |---|---|---|---|---|
 | B-01 | Upstream API test package | `python manage.py test horilla_api --verbosity=1` | **PASS** | 2026-11-30 10:03 local: `Ran 150 tests in 151.914s`, `OK` (`/tmp/opencode/baseline-api-tests-2.log`). Earlier run was cancelled by an environment restart and is not used as evidence. Expected error-level log lines (geopy timeout, invalid latitude, 401/403 assertions) belong to negative test cases; the suite exit code was 0. |
 | B-02 | Full backend suite | `python manage.py test` | NOT TESTED | Must run on PostgreSQL 16, not only SQLite |
-| B-03 | Clean-database migration apply | `docker compose up --build` then `/health/` and `/ready/` | NOT TESTED | Compose syntax is verified; startup and migration execution are not |
-| B-04 | First-party branding tests | `python manage.py test hris_branding --verbosity=1` | **PASS** | 2026-11-30 final re-run: `Ran 17 tests in 24.016s`, `OK` (`/tmp/opencode/branding-tests-final.log`). Covers PNG/SVG validation, XSS/entity rejection, generated 16/32/48/180/ICO variants, cache versioning, reset, public API, shared head template, settings/reset view helpers, and a normalization guard across 34 upstream templates. |
+| B-03 | Clean-database migration apply | `docker compose up --build` then `/health/` and `/ready/` | **PASS** | 2026-11-30 runtime verification: built `hris-management-web:latest` (image `b24807eb9afc`, exit 0), started all four dev services (exit 0), applied **329 migrations** including `hris_branding.0001_initial... OK`. `/health/` → 200 `{"status":"ok","product":"horilla","api":1}`; `/ready/` → 200 `{"status":"ok","database":"ok","cache":"ok","scheduler":"ok"}`. Compose syntax (F-07/F-08) was verified earlier; this row now records actual startup. The first startup skipped migrations because the shared `.env` sets `HORILLA_SKIP_RELEASE_TASKS=1`; fixed by overriding it to `"0"` for the web service only in both Compose files. |
+| B-04 | First-party branding tests | `python manage.py test hris_branding --verbosity=1` | **PASS** | 2026-11-30 final runtime re-run: `Ran 19 tests in 25.161s`, `OK` (`/tmp/opencode/branding-tests-runtime.log`). Covers PNG/SVG validation, XSS/entity rejection, generated 16/32/48/180/ICO variants, cache versioning, reset, public API, shared head template, settings/reset view helpers, public asset access, hidden-file protection, and a normalization guard across 34 upstream templates. |
 | B-05 | Security isolation tests | targeted permission/isolation suite | NOT TESTED | Required before production gate; see `docs/security/initial-security-assessment.md` |
+| B-06 | Branding runtime behaviour | live `GET /api/v1/branding/config/` and `GET /login/` | **PASS** | 2026-11-30: created a default profile (`application_name="HRIS Management Runtime Check"`, `theme_color="#123abc"`); API reflected both with generated `/media/hris_branding/...?v=1` URLs; login page emitted `theme-color content="#123abc"` and 16/32/48/ICO favicon tags. After changing the theme to `#456def`, `version` incremented to 2 and all URLs changed to `?v=2`. Generated asset returned 200 `image/png` anonymously; `/media/.generated_secret_key` returned 404. |
+| B-07 | Branding persistence across restart | `docker compose restart web` + API recheck | **PASS** | 2026-11-30: API payload after restart was byte-identical to the pre-restart version-2 payload (custom name, `#456def`, `?v=2` URLs), confirming database/media volume persistence. |
+| B-08 | Upstream protected-media regression | `python manage.py test base.tests.test_protected_media_hidden_paths --verbosity=1` | **PASS** | 2026-11-30: `Ran 2 tests in 1.463s`, `OK` after adding the narrow `hris_branding/` public prefix (`/tmp/opencode/protected-media-tests.log`). |
 
 ### Branding test detail (B-04)
 
@@ -39,6 +43,7 @@ Executed with Python 3.12 venv at `/tmp/opencode/audit/venv`, SQLite test databa
 - `test_shared_head_template_uses_context_values` — verifies the one include emits theme color and 48×48 icon.
 - `test_no_upstream_template_owns_favicon_markup` — scans all non-first-party, non-static HTML and asserts any remaining icon/theme tag is inside a file that includes the shared head.
 - `test_settings_view_renders_preview`, `test_reset_view_restores_defaults` — direct view tests via `RequestFactory` (the upstream `SESSION_COOKIE_SECURE=True` non-DEBUG default prevents cookie-based test-client logins).
+- `test_generated_branding_asset_is_public`, `test_hidden_media_remains_protected` — regression tests for the 2026-11-30 runtime finding that generated assets were blocked by upstream protected media (log in `UPSTREAM.md`).
 
 ## 3. Mobile test execution
 
@@ -59,7 +64,8 @@ Executed with Python 3.12 venv at `/tmp/opencode/audit/venv`, SQLite test databa
 | A-01 | Mobile ↔ backend 2.4.0 contract tests | NOT TESTED | Phase 4 gate; see `docs/api/mobile-api-mapping.md` |
 | A-02 | 15 end-to-end scenarios (E2E-01…E2E-15) | NOT TESTED | Scenarios will be enumerated and executed in Phase 5 |
 | A-03 | Branding reload/logout/login/restart checks | NOT TESTED | Automated unit/API coverage exists (B-04); full browser/mobile reload not yet executed |
-| A-04 | Backup/restore drill | NOT TESTED | Phase 6 gate |
+| A-04 | Backup/restore drill | `scripts/backup_restore_drill.sh` against scratch DB + media volume | **PASS** | 2026-11-30: `COMPOSE=/usr/libexec/docker/cli-plugins/docker-compose BACKUP_DIR=/tmp/opencode/backup-drill ./scripts/backup_restore_drill.sh` exited 0 (`/tmp/opencode/backup-drill-run.log`). `pg_dump`/`pg_restore` into scratch database matched row counts: `django_migrations` 329=329, `hris_branding_brandingprofile` 1=1, `employee_employee` 0=0. Media tar restored into a scratch volume: 6 files matched by path+size. Scratch database and volume were removed afterwards. |
+| A-05 | Production overlay runtime | `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d` | NOT TESTED | Overlay syntax PASS (F-08); runtime needs real secrets/hosts and is a Phase 6 gate. The web image was built before the final protected-media fix and must be rebuilt for production use. |
 
 ## 5. Notes on the runtime warnings
 
@@ -68,4 +74,4 @@ Executed with Python 3.12 venv at `/tmp/opencode/audit/venv`, SQLite test databa
 - `RuntimeWarning: Accessing the database during app initialization is discouraged.` — produced during app `ready()` imports.
 - `WARNING horilla.config [-] Database is empty. Using default LDAP settings.` — expected on a fresh SQLite database with no configuration rows.
 
-These are recorded, not suppressed. They must be re-evaluated when running against the production PostgreSQL database.
+These are recorded, not suppressed. On the 2026-11-30 PostgreSQL runtime they were observed again during initial startup: the LDAP warning appears before migrations populate configuration tables, and the scheduler logged `UndefinedTable` errors while migrations were still running. The latter was fixed by making the scheduler wait for `web: service_healthy`; a recreated scheduler produced clean logs. The app-initialization `RuntimeWarning` is unchanged upstream behaviour and remains recorded as a known risk, not a masked failure.

@@ -48,6 +48,7 @@ This monorepository vendors the official Horilla projects as its technical found
 | 2026-11-30 | `backend/templates/settings.html` | Added permission-gated **Company Branding** link under Settings | Settings UI entry point for the new branding page; no upstream link removed |
 | 2026-11-30 | `backend/static/hris_branding/favicon-48x48.png` | Added first-party 48×48 default favicon derived from upstream `static/favicons/android-chrome-192x192.png` | Required 48×48 variant with no upstream source file |
 | 2026-11-30 | `docs/api/route-inventory.tsv` | Regenerated: 696 route rows (was 695), now includes `api/v1/branding/config/` | Reflects the first-party API route; canonical `/api/v1/` has 344 rows |
+| 2026-11-30 | `backend/base/views.py` | Added the first-party `hris_branding/` directory to `protected_media`'s narrowly scoped `public_media_prefixes` tuple, with a dated comment | Runtime verification showed generated favicons/logos returned 302 for anonymous login and 404 for signed-in users because the first-party upload directory was not in either access list. All files in this directory come from the validated branding pipeline; active SVG types are still forced to download. Two regression tests added in `hris_branding/tests/test_view_helpers.py`. |
 
 ### Templates normalized for centralized branding
 
