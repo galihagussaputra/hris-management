@@ -16,6 +16,7 @@ Evidence log. Statuses: **PASS**, **CONDITIONAL PASS**, **FAIL**, **NOT TESTED**
 | F-08 | Production Compose overlay syntax | `docker compose -f docker-compose.yml -f docker-compose.prod.yml config -q` | Exit 0 with the same temporary `.env` | PASS |
 | F-09 | Vendored source integrity | `rsync -a` excluding `.git`/`__pycache__` | `backend/` 106 MB, `mobile/` 5.3 MB; upstream LICENSE/CHANGELOG/SECURITY retained; no git metadata copied | PASS |
 | F-10 | Compose re-validation after runtime fixes | `docker-compose config -q` for dev and prod overlay, 2026-11-30 | Exit 0 for both after adding web-only release-task override, scheduler `depends_on: web: service_healthy` and scheduler healthcheck disable | PASS |
+| F-11 | GitHub remote synchronization | `gh auth status`, `gh auth setup-git`, `git ls-remote origin`, `git push -u origin main`, GitHub API | PASS | 2026-11-30: active account `galihagussaputra` (id `48227566`, HTTPS, repo scope) with gh credential helper configured. Remote was empty before push (`size: 0`, no refs). `git push -u origin main` created `main` and set upstream; `git rev-parse main origin/main` both `bf416ffb42ca4047d68ff675007bf9e675ba85b1`; GitHub API returned exactly 2 commits (`f4662d10`, `bf416ffb`). No force push or history rewrite. |
 
 ## 2. Backend test execution
 

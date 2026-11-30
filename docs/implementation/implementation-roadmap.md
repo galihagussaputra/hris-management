@@ -105,6 +105,7 @@ Each item: identify gap → migration → service + server validation → tests 
 - Branding runtime: public config API, login head, generated variants, version bump and restart persistence verified (B-06/B-07). Generated assets under `/media/hris_branding/` were initially blocked by upstream protected media; a narrow public prefix was added and logged in `UPSTREAM.md`, with regression tests.
 - Backup/restore drill on scratch database and scratch media volume passed (A-04); the reproducible script is `scripts/backup_restore_drill.sh`.
 - Product naming: product-facing documents lead with **HRIS Management**; upstream names remain only in attribution, provenance and technical baseline evidence. Upstream licences, notices and modification log are untouched.
+- Git synchronization: local `master` renamed to `main` without history changes; `origin` set to `https://github.com/galihagussaputra/hris-management.git`; empty remote verified before `git push -u origin main`; both foundation commits (`f4662d10`, `bf416ffb`) present remotely and `main` tracks `origin/main`. Permanent feature-level commit rules are in `docs/development/git-workflow.md`.
 
 ## Current blockers / risks
 

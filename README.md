@@ -2,6 +2,8 @@
 
 Enterprise Human Resource Information System based on the official Horilla HRMS and Horilla HR Mobile projects.
 
+Repository: <https://github.com/galihagussaputra/hris-management.git> (primary branch `main`).
+
 > Status: Phase 0 and Phase 1 complete; Phase 2 dynamic branding implemented, unit/API tested and verified at runtime (clean database, health/readiness, branding API, restart persistence and backup/restore drill). Design-system tokens, the full browser walkthrough, Flutter checks and later phases remain open or NOT TESTED in `docs/testing/test-results.md`. Only capabilities with recorded test evidence are described as complete.
 
 ## Repository layout
@@ -73,6 +75,7 @@ flutter test
 - Security: `docs/security/`
 - Testing: `docs/testing/`
 - Deployment: `docs/deployment/`
+- Development and Git workflow: `docs/development/git-workflow.md`
 - Roadmap: `docs/implementation/implementation-roadmap.md`
 
 ## Licence and attribution
