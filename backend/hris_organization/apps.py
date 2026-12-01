@@ -12,7 +12,7 @@ class HrisOrganizationConfig(AppConfig):
     def ready(self):
         from base.checks import EXEMPT
 
-        for model in ("SectionCompany", "GroupCompany"):
+        for model in ("SectionCompany", "GroupCompany", "JobTitleCompany"):
             EXEMPT.setdefault(
                 f"hris_organization.{model}",
                 "Through table resolved through its company-scoped parent node.",

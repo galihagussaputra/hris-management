@@ -35,10 +35,14 @@ class OrganizationScopedModel(HorillaModel):
 
     def clean(self):
         super().clean()
+        if not self.name or not self.name.strip():
+            raise ValidationError({"name": _("Name is required.")})
+        self.name = self.name.strip()
         if self.effective_from and self.effective_to and self.effective_to < self.effective_from:
             raise ValidationError({"effective_to": _("Effective to must be on or after effective from.")})
-        if self.code:
-            self.code = self.code.strip()
+        if self.code is None:
+            self.code = ""
+        self.code = self.code.strip()
 
     def company_names(self):
         return ", ".join(self.company_id.values_list("company", flat=True))
@@ -168,3 +172,66 @@ class GroupCompany(models.Model):
 
     def __str__(self):
         return f"{self.group} - {self.company}"
+
+
+class JobTitle(OrganizationScopedModel):
+    """Functional job title under a Group."""
+
+    group_id = models.ForeignKey(
+        Group,
+        on_delete=models.PROTECT,
+        related_name="job_titles",
+        verbose_name=_("Group"),
+    )
+    company_id = models.ManyToManyField(
+        Company,
+        through="JobTitleCompany",
+        through_fields=("job_title", "company"),
+        related_name="hris_job_titles",
+        blank=True,
+        verbose_name=_("Company"),
+    )
+    history = HorillaAuditLog(
+        related_name="history_set",
+        bases=[HorillaModel],
+    )
+
+    class Meta:
+        verbose_name = _("Job Title")
+        verbose_name_plural = _("Job Titles")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["group_id", "name"],
+                name="hris_org_jobtitle_group_name_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["group_id", "code"],
+                condition=~Q(code=""),
+                name="hris_org_jobtitle_group_code_unique",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.name)
+
+
+class JobTitleCompany(models.Model):
+    """Explicit company scope row for a JobTitle."""
+
+    job_title = models.ForeignKey(
+        JobTitle, on_delete=models.CASCADE, related_name="job_title_companies"
+    )
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name="job_title_company_scopes"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["job_title", "company"],
+                name="hris_org_jobtitle_company_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.job_title} - {self.company}"

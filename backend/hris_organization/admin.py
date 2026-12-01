@@ -2,7 +2,7 @@
 
 from django.contrib import admin
 
-from .models import Group, GroupCompany, Section, SectionCompany
+from .models import Group, GroupCompany, JobTitle, JobTitleCompany, Section, SectionCompany
 
 
 class SectionCompanyInline(admin.TabularInline):
@@ -30,4 +30,18 @@ class GroupAdmin(admin.ModelAdmin):
     list_filter = ("is_active", "section_id")
     search_fields = ("name", "code")
     inlines = [GroupCompanyInline]
+    exclude = ("company_id",)
+
+
+class JobTitleCompanyInline(admin.TabularInline):
+    model = JobTitleCompany
+    extra = 1
+
+
+@admin.register(JobTitle)
+class JobTitleAdmin(admin.ModelAdmin):
+    list_display = ("name", "code", "group_id", "is_active")
+    list_filter = ("is_active", "group_id")
+    search_fields = ("name", "code")
+    inlines = [JobTitleCompanyInline]
     exclude = ("company_id",)

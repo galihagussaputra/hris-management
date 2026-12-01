@@ -70,3 +70,28 @@ def save_group(group, *, company_ids, actor=None):
         group.modified_by = actor
         group.save(update_fields=["created_by", "modified_by"])
     return group
+
+
+@transaction.atomic
+def save_job_title(job_title, *, company_ids, actor=None):
+    from .models import Group
+
+    if not job_title.group_id_id:
+        raise ValidationError({"group_id": _("Group is required.")})
+
+    Group.objects.select_for_update().filter(pk=job_title.group_id_id).first()
+    job_title.full_clean()
+    job_title.save()
+
+    group_company_ids = _company_ids(job_title.group_id.company_id)
+    requested = set(company_ids or [])
+    _validate_company_subset(
+        requested, group_company_ids, child_label="JobTitle", parent_label="Group"
+    )
+
+    job_title.company_id.set(requested)
+    if actor and getattr(actor, "is_authenticated", False):
+        job_title.created_by = job_title.created_by or actor
+        job_title.modified_by = actor
+        job_title.save(update_fields=["created_by", "modified_by"])
+    return job_title
