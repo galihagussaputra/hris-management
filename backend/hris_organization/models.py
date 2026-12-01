@@ -1,0 +1,170 @@
+"""First-party organization structure models.
+
+Phase 3A Feature 1: Section and Group foundation. Upstream models/migrations are
+not modified. Company scope uses explicit through tables for DB-enforced
+(node, company) uniqueness while exposing a HorillaCompanyManager-compatible
+`company_id` M2M.
+"""
+
+from __future__ import annotations
+
+from django.core.exceptions import ValidationError
+from django.db import models
+from django.db.models import Q
+from django.utils.translation import gettext_lazy as _
+
+from base.horilla_company_manager import HorillaCompanyManager
+from base.models import Company, Department
+from horilla.models import HorillaModel
+from horilla_audit.models import HorillaAuditLog
+
+
+class OrganizationScopedModel(HorillaModel):
+    """Abstract base for company-scoped organization nodes."""
+
+    name = models.CharField(max_length=150, verbose_name=_("Name"))
+    code = models.CharField(max_length=50, blank=True, default="", verbose_name=_("Code"))
+    description = models.TextField(blank=True, default="", verbose_name=_("Description"))
+    effective_from = models.DateField(null=True, blank=True, verbose_name=_("Effective From"))
+    effective_to = models.DateField(null=True, blank=True, verbose_name=_("Effective To"))
+
+    objects = HorillaCompanyManager()
+
+    class Meta:
+        abstract = True
+
+    def clean(self):
+        super().clean()
+        if self.effective_from and self.effective_to and self.effective_to < self.effective_from:
+            raise ValidationError({"effective_to": _("Effective to must be on or after effective from.")})
+        if self.code:
+            self.code = self.code.strip()
+
+    def company_names(self):
+        return ", ".join(self.company_id.values_list("company", flat=True))
+
+
+class Section(OrganizationScopedModel):
+    """Functional section under an upstream Department."""
+
+    department_id = models.ForeignKey(
+        Department,
+        on_delete=models.PROTECT,
+        related_name="hris_sections",
+        verbose_name=_("Department"),
+    )
+    company_id = models.ManyToManyField(
+        Company,
+        through="SectionCompany",
+        through_fields=("section", "company"),
+        related_name="hris_sections",
+        blank=True,
+        verbose_name=_("Company"),
+    )
+    history = HorillaAuditLog(
+        related_name="history_set",
+        bases=[HorillaModel],
+    )
+
+    class Meta:
+        verbose_name = _("Section")
+        verbose_name_plural = _("Sections")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["department_id", "name"],
+                name="hris_org_section_dept_name_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["department_id", "code"],
+                condition=~Q(code=""),
+                name="hris_org_section_dept_code_unique",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.name)
+
+
+class SectionCompany(models.Model):
+    """Explicit company scope row for a Section."""
+
+    section = models.ForeignKey(
+        Section, on_delete=models.CASCADE, related_name="section_companies"
+    )
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name="section_company_scopes"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["section", "company"],
+                name="hris_org_section_company_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.section} - {self.company}"
+
+
+class Group(OrganizationScopedModel):
+    """Functional group under a Section. Not Django auth.Group."""
+
+    section_id = models.ForeignKey(
+        Section,
+        on_delete=models.PROTECT,
+        related_name="groups",
+        verbose_name=_("Section"),
+    )
+    company_id = models.ManyToManyField(
+        Company,
+        through="GroupCompany",
+        through_fields=("group", "company"),
+        related_name="hris_org_groups",
+        blank=True,
+        verbose_name=_("Company"),
+    )
+    history = HorillaAuditLog(
+        related_name="history_set",
+        bases=[HorillaModel],
+    )
+
+    class Meta:
+        verbose_name = _("Group")
+        verbose_name_plural = _("Groups")
+        constraints = [
+            models.UniqueConstraint(
+                fields=["section_id", "name"],
+                name="hris_org_group_section_name_unique",
+            ),
+            models.UniqueConstraint(
+                fields=["section_id", "code"],
+                condition=~Q(code=""),
+                name="hris_org_group_section_code_unique",
+            ),
+        ]
+
+    def __str__(self):
+        return str(self.name)
+
+
+class GroupCompany(models.Model):
+    """Explicit company scope row for a Group."""
+
+    group = models.ForeignKey(
+        Group, on_delete=models.CASCADE, related_name="group_companies"
+    )
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name="group_company_scopes"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["group", "company"],
+                name="hris_org_group_company_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.group} - {self.company}"

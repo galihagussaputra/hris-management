@@ -1,0 +1,33 @@
+"""Admin registrations for organization structure."""
+
+from django.contrib import admin
+
+from .models import Group, GroupCompany, Section, SectionCompany
+
+
+class SectionCompanyInline(admin.TabularInline):
+    model = SectionCompany
+    extra = 1
+
+
+@admin.register(Section)
+class SectionAdmin(admin.ModelAdmin):
+    list_display = ("name", "code", "department_id", "is_active")
+    list_filter = ("is_active", "department_id")
+    search_fields = ("name", "code")
+    inlines = [SectionCompanyInline]
+    exclude = ("company_id",)
+
+
+class GroupCompanyInline(admin.TabularInline):
+    model = GroupCompany
+    extra = 1
+
+
+@admin.register(Group)
+class GroupAdmin(admin.ModelAdmin):
+    list_display = ("name", "code", "section_id", "is_active")
+    list_filter = ("is_active", "section_id")
+    search_fields = ("name", "code")
+    inlines = [GroupCompanyInline]
+    exclude = ("company_id",)

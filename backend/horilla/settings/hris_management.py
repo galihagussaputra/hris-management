@@ -15,8 +15,10 @@ from .base import BASE_DIR, INSTALLED_APPS, LANGUAGES, LOCALE_PATHS, TEMPLATES
 # First-party apps are appended after upstream apps so upstream app labels,
 # migrations and discovery order are preserved.
 _HRIS_BRANDING_APP = "hris_branding.apps.HrisBrandingConfig"
-if _HRIS_BRANDING_APP not in INSTALLED_APPS:
-    INSTALLED_APPS.append(_HRIS_BRANDING_APP)
+_HRIS_ORGANIZATION_APP = "hris_organization.apps.HrisOrganizationConfig"
+for _app in (_HRIS_BRANDING_APP, _HRIS_ORGANIZATION_APP):
+    if _app not in INSTALLED_APPS:
+        INSTALLED_APPS.append(_app)
 
 # HRIS Management (2026-11-30): one context processor supplies the single
 # branding payload to every template. Upstream favicon markup is removed by
