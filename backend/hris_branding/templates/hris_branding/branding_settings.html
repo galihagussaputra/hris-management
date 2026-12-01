@@ -45,7 +45,7 @@
                     <form method="post" action="{% url 'hris-branding-reset' profile.pk %}" class="mt-4">
                         {% csrf_token %}
                         <button type="submit" class="btn btn-outline-danger"
-                                onclick="return confirm('{% trans "Reset all branding to defaults?" %}');">
+                                onclick="return confirm('{% trans "Reset all branding to defaults?"|escapejs %}');">
                             {% trans "Reset to default" %}
                         </button>
                     </form>

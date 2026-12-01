@@ -18,7 +18,7 @@
     <a class="btn btn-primary" href="{% url 'admin:hris_branding_brandingprofile_change' original.pk %}">{% trans "Edit branding" %}</a>
     <form method="post" action="{% url 'admin:hris_branding_brandingprofile_reset' original.pk %}" style="display:inline">
         {% csrf_token %}
-        <button type="submit" class="btn btn-danger" onclick="return confirm('{% trans 'Reset all branding to defaults?' %}');">{% trans "Reset to default" %}</button>
+        <button type="submit" class="btn btn-danger" onclick="return confirm('{% trans 'Reset all branding to defaults?'|escapejs %}');">{% trans "Reset to default" %}</button>
     </form>
 </p>
 {% endblock %}

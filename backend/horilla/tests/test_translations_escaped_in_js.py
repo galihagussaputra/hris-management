@@ -48,6 +48,10 @@ occurs in the templates today.
 import re
 import unittest
 from pathlib import Path
+from unittest import mock
+
+from django.template import Context, Template
+from django.utils.html import escapejs
 
 SKIP_DIRS = {
     ".git",
@@ -255,6 +259,44 @@ class TranslationsAreEscapedInJavaScript(unittest.TestCase):
             "A translation inside a JavaScript string needs |escapejs "
             "(see this module's docstring):\n  " + "\n  ".join(problems),
         )
+
+
+class BrandingConfirmationEscapingTests(unittest.TestCase):
+    """Render the two branding confirm() dialogs with hostile translations."""
+
+    BACKEND = Path(__file__).resolve().parents[2]
+    TEMPLATES = (
+        "hris_branding/templates/admin/hris_branding/brandingprofile/preview.html",
+        "hris_branding/templates/hris_branding/branding_settings.html",
+    )
+    CONFIRM = re.compile(
+        r"onclick=\"return confirm\('(?P<translation>.*?)'\);\"", re.DOTALL
+    )
+    HOSTILE = 'Reset\'; alert("xss"); \\ <script> & more'
+
+    def _rendered_confirmation(self, relative_path):
+        source = (self.BACKEND / relative_path).read_text(encoding="utf-8")
+        match = self.CONFIRM.search(source)
+        self.assertIsNotNone(match, f"no confirm() dialog in {relative_path}")
+        expression = match.group("translation")
+        template = Template("{% load i18n %}return confirm('" + expression + "');")
+        # A translation catalog (or a future tenant-supplied catalog) can contain
+        # quotes, backslashes or markup. Patch gettext_lazy so the test exercises
+        # the real template expression with those characters, not just its source.
+        with mock.patch("django.template.base.gettext_lazy", return_value=self.HOSTILE):
+            rendered = template.render(Context())
+        return rendered[len("return confirm('") : -len("');")]
+
+    def test_branding_confirmations_escape_javascript_characters(self):
+        expected = escapejs(self.HOSTILE)
+        for relative_path in self.TEMPLATES:
+            with self.subTest(template=relative_path):
+                rendered = self._rendered_confirmation(relative_path)
+                self.assertEqual(rendered, expected)
+                for sequence in ("\\u0027", "\\u0022", "\\u005C", "\\u003C", "\\u003B"):
+                    self.assertIn(sequence, rendered)
+                self.assertNotIn("<script>", rendered)
+                self.assertNotIn("'; alert", rendered)
 
 
 if __name__ == "__main__":
