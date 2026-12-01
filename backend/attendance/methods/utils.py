@@ -16,7 +16,7 @@ from django.db.models import Q, Sum
 from django.utils.translation import gettext_lazy as _
 
 from base.methods import get_pagination
-from base.models import WEEK_DAYS, CompanyLeaves, Holidays
+from base.models import CompanyLeaves, Holidays
 from employee.models import Employee
 
 MONTH_MAPPING = {
@@ -467,8 +467,11 @@ def attendance_day_checking(attendance_date, minimum_hour, employee=None):
     # Convert the string to a datetime object
     attendance_datetime = datetime.strptime(attendance_date, "%Y-%m-%d")
 
-    # Extract name of the day
-    attendance_day = attendance_datetime.strftime("%A")
+    # WEEK_DAYS and datetime.weekday() both use Monday=0 .. Sunday=6. Keep the
+    # comparison numeric: strftime("%A") follows the OS locale while the stored
+    # choice is a locale-independent code, so an active Indonesian locale must
+    # not change a weekly-off business result.
+    attendance_day = str(attendance_datetime.weekday())
 
     # Taking all holidays into a list
     leaves = []
@@ -501,7 +504,7 @@ def attendance_day_checking(attendance_date, minimum_hour, employee=None):
     company_leaves = {}
     company_leave = CompanyLeaves.objects.all()
     for com_leave in company_leave:
-        a = dict(WEEK_DAYS).get(com_leave.based_on_week_day)
+        a = str(com_leave.based_on_week_day)
         b = com_leave.based_on_week
         company_leaves[b] = a
 

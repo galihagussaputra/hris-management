@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 
 from django.test import TestCase
+from django.utils import translation
 
 from attendance.methods.utils import attendance_day_checking
 from attendance.tests.fixtures import HolidayFixtureMixin
@@ -32,6 +33,62 @@ class TestCompanyLeaveAndRange(HolidayFixtureMixin, TestCase):
             attendance_day_checking(str(monday), "08:00"),
             "08:00",
         )
+
+    def test_sunday_weekly_off_is_locale_independent(self):
+        """A Sunday weekly off must work with Indonesian and English active."""
+        from base.models import CompanyLeaves
+
+        company_leave = CompanyLeaves.objects.create(
+            based_on_week=None,
+            based_on_week_day="6",
+        )
+        company_leave.company_id.set([self.company])
+        sunday = date(2024, 3, 10)
+        monday = sunday + timedelta(days=1)
+        for language in ("id", "en"):
+            with self.subTest(language=language), translation.override(language):
+                self.assertEqual(attendance_day_checking(str(sunday), "08:00"), "00:00")
+                self.assertEqual(attendance_day_checking(str(monday), "08:00"), "08:00")
+
+    def test_non_sunday_weekly_off_is_locale_independent(self):
+        """Other weekdays keep their stored numeric code in every locale."""
+        from base.models import CompanyLeaves
+
+        company_leave = CompanyLeaves.objects.create(
+            based_on_week=None,
+            based_on_week_day="2",  # Wednesday
+        )
+        company_leave.company_id.set([self.company])
+        wednesday = date(2024, 3, 13)
+        assert wednesday.weekday() == 2
+        other_day = wednesday + timedelta(days=1)
+        for language in ("id", "en"):
+            with self.subTest(language=language), translation.override(language):
+                self.assertEqual(
+                    attendance_day_checking(str(wednesday), "08:00"), "00:00"
+                )
+                self.assertEqual(
+                    attendance_day_checking(str(other_day), "08:00"), "08:00"
+                )
+
+    def test_week_scoped_sunday_weekly_off_under_indonesian_locale(self):
+        """The based_on_week branch uses the same locale-independent weekday."""
+        from base.models import CompanyLeaves
+
+        company_leave = CompanyLeaves.objects.create(
+            based_on_week="1",
+            based_on_week_day="6",
+        )
+        company_leave.company_id.set([self.company])
+        second_week_sunday = date(2024, 3, 10)
+        first_week_sunday = date(2024, 3, 3)
+        with translation.override("id"):
+            self.assertEqual(
+                attendance_day_checking(str(second_week_sunday), "08:00"), "00:00"
+            )
+            self.assertEqual(
+                attendance_day_checking(str(first_week_sunday), "08:00"), "08:00"
+            )
 
     def test_multi_day_holiday_zeroes_middle_day(self):
         # A fixed three-day holiday, the 14th to the 16th: never the 1st of a month, so
