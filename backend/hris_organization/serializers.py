@@ -1,0 +1,187 @@
+"""DRF serializers for the organization structure API.
+
+The serializers stay intentionally thin: all structural rules (parent scope,
+company subset, required name, date ordering, uniqueness) live in the Phase 3A
+services. Create and update call those services instead of saving models
+directly, so the API cannot diverge from the admin/web paths.
+"""
+
+from __future__ import annotations
+
+from django.core.exceptions import ValidationError as DjangoValidationError
+from django.db import IntegrityError
+from django.utils.translation import gettext_lazy as _
+from rest_framework import serializers
+from rest_framework.fields import get_error_detail
+
+from base.models import Company
+from horilla.horilla_middlewares import get_selected_company
+
+from .models import Group, Section
+from .services import save_group, save_section
+
+
+def _request_company_scope(request):
+    """Companies the caller may write to in the current request.
+
+    ``None`` means an unrestricted superuser context. An empty set means the
+    request has no usable company scope and must not create or re-scope rows.
+    The view still filters reads; this check closes the write path where a
+    caller could otherwise post a company id that merely happens to be inside
+    the parent node's scope.
+    """
+    selected = get_selected_company()
+    user = request.user
+
+    if selected in (None, ""):
+        return None if user.is_superuser else set()
+    if selected == "all":
+        if user.is_superuser:
+            return None
+        allowed = getattr(request, "all_my_company_ids", None)
+        if allowed is None:
+            allowed = getattr(request, "allowed_company_ids", None)
+        if allowed is None:
+            from base.auth_backends import get_allowed_company_ids
+
+            allowed = get_allowed_company_ids(user)
+        return set(allowed or [])
+    try:
+        return {int(selected)}
+    except (TypeError, ValueError):
+        return set()
+
+
+def _company_ids(validated_data, instance=None):
+    """Pop company objects from validated data and return their primary keys."""
+    companies = validated_data.pop("company_id", None)
+    if companies is None:
+        if instance is None:
+            return []
+        return list(instance.company_id.values_list("id", flat=True))
+    return [company.pk for company in companies]
+
+
+def _service_error(exc):
+    """Convert a Django validation error into the API's normal 400 payload."""
+    if isinstance(exc, DjangoValidationError):
+        return serializers.ValidationError(get_error_detail(exc))
+    if isinstance(exc, IntegrityError):
+        return serializers.ValidationError(
+            {"detail": "The record conflicts with an existing organization value."}
+        )
+    return exc
+
+
+class OrganizationNodeSerializer(serializers.ModelSerializer):
+    """Shared write path for hierarchy nodes backed by a Phase 3A service."""
+
+    company_id = serializers.PrimaryKeyRelatedField(
+        queryset=Company.objects.all(),
+        many=True,
+        required=True,
+        allow_empty=False,
+        error_messages={
+            "empty": "At least one company scope is required.",
+            "required": "At least one company scope is required.",
+        },
+    )
+    company_names = serializers.CharField(read_only=True)
+
+    save_service = None
+
+    def validate_company_id(self, companies):
+        scope = _request_company_scope(self.context["request"])
+        requested = {company.pk for company in companies}
+        if scope is not None and not requested.issubset(scope):
+            raise serializers.ValidationError(
+                _("Company scope must be within the selected company.")
+            )
+        return companies
+
+    def create(self, validated_data):
+        company_ids = _company_ids(validated_data)
+        instance = self.Meta.model()
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        try:
+            return self.save_service(
+                instance,
+                company_ids=company_ids,
+                actor=self.context["request"].user,
+            )
+        except (DjangoValidationError, IntegrityError) as exc:
+            raise _service_error(exc) from exc
+
+    def update(self, instance, validated_data):
+        company_ids = _company_ids(validated_data, instance=instance)
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        try:
+            return self.save_service(
+                instance,
+                company_ids=company_ids,
+                actor=self.context["request"].user,
+            )
+        except (DjangoValidationError, IntegrityError) as exc:
+            raise _service_error(exc) from exc
+
+
+class SectionSerializer(OrganizationNodeSerializer):
+    department_name = serializers.CharField(
+        source="department_id.department", read_only=True
+    )
+    save_service = staticmethod(save_section)
+
+    class Meta:
+        model = Section
+        fields = (
+            "id",
+            "name",
+            "code",
+            "description",
+            "department_id",
+            "department_name",
+            "company_id",
+            "company_names",
+            "effective_from",
+            "effective_to",
+            "is_active",
+            "created_at",
+            "created_by",
+            "modified_by",
+        )
+        read_only_fields = ("id", "created_at", "created_by", "modified_by")
+
+
+class GroupSerializer(OrganizationNodeSerializer):
+    section_name = serializers.CharField(source="section_id.name", read_only=True)
+    department_id = serializers.IntegerField(
+        source="section_id.department_id_id", read_only=True
+    )
+    department_name = serializers.CharField(
+        source="section_id.department_id.department", read_only=True
+    )
+    save_service = staticmethod(save_group)
+
+    class Meta:
+        model = Group
+        fields = (
+            "id",
+            "name",
+            "code",
+            "description",
+            "section_id",
+            "section_name",
+            "department_id",
+            "department_name",
+            "company_id",
+            "company_names",
+            "effective_from",
+            "effective_to",
+            "is_active",
+            "created_at",
+            "created_by",
+            "modified_by",
+        )
+        read_only_fields = ("id", "created_at", "created_by", "modified_by")

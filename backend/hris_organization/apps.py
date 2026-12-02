@@ -10,7 +10,14 @@ class HrisOrganizationConfig(AppConfig):
     verbose_name = _("Organization Structure")
 
     def ready(self):
+        from django.urls import include, path
+
         from base.checks import EXEMPT
+        from horilla.urls import urlpatterns
+
+        route = path("api/v1/organization/", include("hris_organization.api_urls"))
+        if route not in urlpatterns:
+            urlpatterns.append(route)
 
         for model in (
             "SectionCompany",
