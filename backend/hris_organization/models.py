@@ -8,6 +8,7 @@ not modified. Company scope uses explicit through tables for DB-enforced
 
 from __future__ import annotations
 
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
@@ -332,3 +333,40 @@ class GradeCompany(models.Model):
 
     def __str__(self):
         return f"{self.grade} - {self.company}"
+
+
+class PositionTitleMapping(models.Model):
+    """Compatibility bridge from an upstream Position to a first-party JobTitle.
+
+    One Position maps to at most one JobTitle. Upstream rows are never modified.
+    """
+
+    job_position = models.OneToOneField(
+        "base.JobPosition",
+        on_delete=models.PROTECT,
+        related_name="hris_title_mapping",
+        verbose_name=_("Job Position"),
+    )
+    job_title = models.ForeignKey(
+        JobTitle,
+        on_delete=models.PROTECT,
+        related_name="position_mappings",
+        verbose_name=_("Job Title"),
+    )
+    mapped_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Mapped At"))
+    mapped_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="hris_position_title_mappings",
+        verbose_name=_("Mapped By"),
+    )
+
+    class Meta:
+        verbose_name = _("Position Title Mapping")
+        verbose_name_plural = _("Position Title Mappings")
+
+    def __str__(self):
+        return f"{self.job_position} -> {self.job_title}"

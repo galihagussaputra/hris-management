@@ -11,6 +11,7 @@ from .models import (
     JobLevelCompany,
     JobTitle,
     JobTitleCompany,
+    PositionTitleMapping,
     Section,
     SectionCompany,
 )
@@ -84,3 +85,11 @@ class GradeAdmin(admin.ModelAdmin):
     search_fields = ("name", "code")
     inlines = [GradeCompanyInline]
     exclude = ("company_id",)
+
+
+@admin.register(PositionTitleMapping)
+class PositionTitleMappingAdmin(admin.ModelAdmin):
+    list_display = ("job_position", "job_title", "mapped_at", "mapped_by")
+    list_filter = ("job_title",)
+    search_fields = ("job_position__job_position", "job_title__name")
+    readonly_fields = ("mapped_at", "mapped_by")

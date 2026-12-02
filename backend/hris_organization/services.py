@@ -144,3 +144,45 @@ def save_grade(grade, *, company_ids, actor=None):
         grade.modified_by = actor
         grade.save(update_fields=["created_by", "modified_by"])
     return grade
+
+
+@transaction.atomic
+def save_position_title_mapping(mapping, *, actor=None):
+    from base.models import JobPosition
+
+    if not mapping.job_position_id or not mapping.job_title_id:
+        raise ValidationError(
+            {"job_position": _("Both a Position and a JobTitle are required.")}
+        )
+
+    JobPosition.objects.select_for_update().filter(pk=mapping.job_position_id).first()
+    mapping.full_clean()
+
+    job_position = mapping.job_position
+    job_title = mapping.job_title
+    title_department = job_title.group_id.section_id.department_id
+    if job_position.department_id_id != title_department.id:
+        raise ValidationError(
+            {"job_title": _("JobTitle department must match the Position department.")}
+        )
+
+    position_companies = set(job_position.company_id.values_list("id", flat=True))
+    if not position_companies:
+        position_companies = set(
+            job_position.department_id.company_id.values_list("id", flat=True)
+        )
+    title_companies = set(job_title.company_id.values_list("id", flat=True))
+
+    if not position_companies or not title_companies:
+        raise ValidationError(
+            {"job_title": _("Position and JobTitle must both have a company scope.")}
+        )
+    if not title_companies.issubset(position_companies):
+        raise ValidationError(
+            {"job_title": _("JobTitle company scope must be within Position company scope.")}
+        )
+
+    if actor is not None and getattr(actor, "is_authenticated", False):
+        mapping.mapped_by = actor
+    mapping.save()
+    return mapping
