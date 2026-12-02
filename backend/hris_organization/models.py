@@ -240,3 +240,95 @@ class JobTitleCompany(models.Model):
 
     def __str__(self):
         return f"{self.job_title} - {self.company}"
+
+
+class JobLevel(OrganizationScopedModel):
+    """Independent seniority taxonomy."""
+
+    company_id = models.ManyToManyField(
+        Company,
+        through="JobLevelCompany",
+        through_fields=("job_level", "company"),
+        related_name="hris_job_levels",
+        blank=True,
+        verbose_name=_("Company"),
+    )
+    history = HorillaAuditLog(
+        related_name="history_set",
+        bases=[HorillaModel],
+    )
+
+    class Meta:
+        verbose_name = _("Job Level")
+        verbose_name_plural = _("Job Levels")
+
+    def __str__(self):
+        return str(self.name)
+
+
+class JobLevelCompany(models.Model):
+    """Explicit company scope row for a JobLevel."""
+
+    job_level = models.ForeignKey(
+        JobLevel, on_delete=models.CASCADE, related_name="job_level_companies"
+    )
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name="job_level_company_scopes"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["job_level", "company"],
+                name="hris_org_joblevel_company_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.job_level} - {self.company}"
+
+
+class Grade(OrganizationScopedModel):
+    """Independent career/compensation band taxonomy."""
+
+    company_id = models.ManyToManyField(
+        Company,
+        through="GradeCompany",
+        through_fields=("grade", "company"),
+        related_name="hris_grades",
+        blank=True,
+        verbose_name=_("Company"),
+    )
+    history = HorillaAuditLog(
+        related_name="history_set",
+        bases=[HorillaModel],
+    )
+
+    class Meta:
+        verbose_name = _("Grade")
+        verbose_name_plural = _("Grades")
+
+    def __str__(self):
+        return str(self.name)
+
+
+class GradeCompany(models.Model):
+    """Explicit company scope row for a Grade."""
+
+    grade = models.ForeignKey(
+        Grade, on_delete=models.CASCADE, related_name="grade_companies"
+    )
+    company = models.ForeignKey(
+        Company, on_delete=models.CASCADE, related_name="grade_company_scopes"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(
+                fields=["grade", "company"],
+                name="hris_org_grade_company_unique",
+            )
+        ]
+
+    def __str__(self):
+        return f"{self.grade} - {self.company}"

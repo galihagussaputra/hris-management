@@ -95,3 +95,52 @@ def save_job_title(job_title, *, company_ids, actor=None):
         job_title.modified_by = actor
         job_title.save(update_fields=["created_by", "modified_by"])
     return job_title
+
+
+def _validate_taxonomy_company_uniqueness(model, instance, requested_company_ids, *, label):
+    if not requested_company_ids:
+        raise ValidationError({"company_id": _("At least one company scope is required.")})
+    name_qs = model.objects.filter(name=instance.name, company_id__in=requested_company_ids)
+    if instance.pk:
+        name_qs = name_qs.exclude(pk=instance.pk)
+    if name_qs.exists():
+        raise ValidationError({"name": _("%(label)s name must be unique within company scope.") % {"label": label}})
+
+    if instance.code:
+        code_qs = model.objects.filter(code=instance.code, company_id__in=requested_company_ids)
+        if instance.pk:
+            code_qs = code_qs.exclude(pk=instance.pk)
+        if code_qs.exists():
+            raise ValidationError({"code": _("%(label)s code must be unique within company scope.") % {"label": label}})
+
+
+@transaction.atomic
+def save_job_level(job_level, *, company_ids, actor=None):
+    from .models import JobLevel
+
+    job_level.full_clean()
+    requested = set(company_ids or [])
+    _validate_taxonomy_company_uniqueness(JobLevel, job_level, requested, label="JobLevel")
+    job_level.save()
+    job_level.company_id.set(requested)
+    if actor and getattr(actor, "is_authenticated", False):
+        job_level.created_by = job_level.created_by or actor
+        job_level.modified_by = actor
+        job_level.save(update_fields=["created_by", "modified_by"])
+    return job_level
+
+
+@transaction.atomic
+def save_grade(grade, *, company_ids, actor=None):
+    from .models import Grade
+
+    grade.full_clean()
+    requested = set(company_ids or [])
+    _validate_taxonomy_company_uniqueness(Grade, grade, requested, label="Grade")
+    grade.save()
+    grade.company_id.set(requested)
+    if actor and getattr(actor, "is_authenticated", False):
+        grade.created_by = grade.created_by or actor
+        grade.modified_by = actor
+        grade.save(update_fields=["created_by", "modified_by"])
+    return grade
