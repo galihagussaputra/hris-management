@@ -33,7 +33,12 @@ def save_section(section, *, company_ids, actor=None):
     if not section.department_id_id:
         raise ValidationError({"department_id": _("Department is required.")})
 
-    Department.objects.select_for_update().filter(pk=section.department_id_id).first()
+    # Lock by primary key through the base manager: the tenant-scoped manager
+    # adds a DISTINCT join for the company M2M, and PostgreSQL rejects
+    # SELECT ... FOR UPDATE together with DISTINCT.
+    Department._base_manager.select_for_update().filter(
+        pk=section.department_id_id
+    ).first()
     section.full_clean()
 
     dept_company_ids = _company_ids(section.department_id.company_id)
@@ -56,7 +61,7 @@ def save_group(group, *, company_ids, actor=None):
     if not group.section_id_id:
         raise ValidationError({"section_id": _("Section is required.")})
 
-    Section.objects.select_for_update().filter(pk=group.section_id_id).first()
+    Section._base_manager.select_for_update().filter(pk=group.section_id_id).first()
     group.full_clean()
 
     section_company_ids = _company_ids(group.section_id.company_id)
@@ -79,7 +84,7 @@ def save_job_title(job_title, *, company_ids, actor=None):
     if not job_title.group_id_id:
         raise ValidationError({"group_id": _("Group is required.")})
 
-    Group.objects.select_for_update().filter(pk=job_title.group_id_id).first()
+    Group._base_manager.select_for_update().filter(pk=job_title.group_id_id).first()
     job_title.full_clean()
 
     group_company_ids = _company_ids(job_title.group_id.company_id)
@@ -155,7 +160,9 @@ def save_position_title_mapping(mapping, *, actor=None):
             {"job_position": _("Both a Position and a JobTitle are required.")}
         )
 
-    JobPosition.objects.select_for_update().filter(pk=mapping.job_position_id).first()
+    JobPosition._base_manager.select_for_update().filter(
+        pk=mapping.job_position_id
+    ).first()
     mapping.full_clean()
 
     job_position = mapping.job_position
