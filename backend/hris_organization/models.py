@@ -33,6 +33,11 @@ class OrganizationScopedModel(HorillaModel):
     class Meta:
         abstract = True
 
+    def clean_fields(self, exclude=None):
+        if self.code is None:
+            self.code = ""
+        super().clean_fields(exclude=exclude)
+
     def clean(self):
         super().clean()
         if not self.name or not self.name.strip():

@@ -70,3 +70,45 @@ class SectionGroupFoundationTests(TestCase):
         section.save(update_fields=["is_active"])
         section.refresh_from_db()
         self.assertFalse(section.is_active)
+
+    def test_section_blank_name_rejected(self):
+        with self.assertRaises(ValidationError):
+            save_section(
+                Section(name="   ", department_id=self.department),
+                company_ids=[self.company_a.id],
+            )
+
+    def test_section_null_code_is_normalized_to_blank(self):
+        section = save_section(
+            Section(name="Null Code", code=None, department_id=self.department),
+            company_ids=[self.company_a.id],
+        )
+        section.refresh_from_db()
+        self.assertEqual(section.code, "")
+
+    def test_section_invalid_date_range_rejected(self):
+        from datetime import date
+
+        with self.assertRaises(ValidationError):
+            save_section(
+                Section(
+                    name="Dated",
+                    department_id=self.department,
+                    effective_from=date(2026, 2, 1),
+                    effective_to=date(2026, 1, 1),
+                ),
+                company_ids=[self.company_a.id],
+            )
+
+    def test_section_scope_remains_valid_after_update(self):
+        company_c = Company.objects.create(company="C Co", address="Addr C")
+        section = save_section(
+            Section(name="Platform", department_id=self.department),
+            company_ids=[self.company_a.id],
+        )
+        with self.assertRaises(ValidationError):
+            save_section(section, company_ids=[company_c.id])
+        section.refresh_from_db()
+        self.assertEqual(
+            set(section.company_id.values_list("id", flat=True)), {self.company_a.id}
+        )

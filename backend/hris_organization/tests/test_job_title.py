@@ -1,5 +1,7 @@
 """Targeted tests for Phase 3A Feature 2: JobTitle."""
 
+from django.contrib.auth import get_user_model
+from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
@@ -40,7 +42,7 @@ class JobTitleFoundationTests(TestCase):
 
     def test_job_title_code_unique_within_group_when_provided(self):
         save_job_title(JobTitle(name="Eng1", code="JT", group_id=self.group), company_ids=[self.company_a.id])
-        with self.assertRaises((ValidationError, Exception)):
+        with self.assertRaises(ValidationError):
             save_job_title(JobTitle(name="Eng2", code="JT", group_id=self.group), company_ids=[self.company_a.id])
 
     def test_job_title_blank_code_allows_multiple(self):
@@ -66,3 +68,24 @@ class JobTitleFoundationTests(TestCase):
 
         with self.assertRaises(IntegrityError):
             jt.job_title_companies.create(job_title=jt, company=self.company_a)
+
+    def test_job_title_null_code_is_normalized_to_blank(self):
+        jt = save_job_title(
+            JobTitle(name="Null Code", code=None, group_id=self.group),
+            company_ids=[self.company_a.id],
+        )
+        jt.refresh_from_db()
+        self.assertEqual(jt.code, "")
+
+    def test_job_title_permissions_are_explicit(self):
+        User = get_user_model()
+        user = User.objects.create_user(username="jt-perm", password="test-password")
+        other = User.objects.create_user(username="jt-no-perm", password="test-password")
+        self.assertFalse(user.has_perm("hris_organization.view_jobtitle"))
+        permission = Permission.objects.get(
+            content_type__app_label="hris_organization", codename="view_jobtitle"
+        )
+        user.user_permissions.add(permission)
+        user = User.objects.get(pk=user.pk)
+        self.assertTrue(user.has_perm("hris_organization.view_jobtitle"))
+        self.assertFalse(other.has_perm("hris_organization.view_jobtitle"))

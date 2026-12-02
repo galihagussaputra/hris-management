@@ -35,12 +35,12 @@ def save_section(section, *, company_ids, actor=None):
 
     Department.objects.select_for_update().filter(pk=section.department_id_id).first()
     section.full_clean()
-    section.save()
 
     dept_company_ids = _company_ids(section.department_id.company_id)
     requested = set(company_ids or [])
     _validate_company_subset(requested, dept_company_ids, child_label="Section", parent_label="Department")
 
+    section.save()
     section.company_id.set(requested)
     if actor and getattr(actor, "is_authenticated", False):
         section.created_by = section.created_by or actor
@@ -58,12 +58,12 @@ def save_group(group, *, company_ids, actor=None):
 
     Section.objects.select_for_update().filter(pk=group.section_id_id).first()
     group.full_clean()
-    group.save()
 
     section_company_ids = _company_ids(group.section_id.company_id)
     requested = set(company_ids or [])
     _validate_company_subset(requested, section_company_ids, child_label="Group", parent_label="Section")
 
+    group.save()
     group.company_id.set(requested)
     if actor and getattr(actor, "is_authenticated", False):
         group.created_by = group.created_by or actor
@@ -81,7 +81,6 @@ def save_job_title(job_title, *, company_ids, actor=None):
 
     Group.objects.select_for_update().filter(pk=job_title.group_id_id).first()
     job_title.full_clean()
-    job_title.save()
 
     group_company_ids = _company_ids(job_title.group_id.company_id)
     requested = set(company_ids or [])
@@ -89,6 +88,7 @@ def save_job_title(job_title, *, company_ids, actor=None):
         requested, group_company_ids, child_label="JobTitle", parent_label="Group"
     )
 
+    job_title.save()
     job_title.company_id.set(requested)
     if actor and getattr(actor, "is_authenticated", False):
         job_title.created_by = job_title.created_by or actor
