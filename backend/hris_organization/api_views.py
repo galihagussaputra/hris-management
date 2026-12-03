@@ -15,8 +15,14 @@ from horilla.horilla_middlewares import get_selected_company
 from horilla_api.api_decorators.base.decorators import permission_required
 from horilla_api.api_methods.base.pagination import HorillaPageNumberPagination
 
-from .models import Group, JobTitle, Section
-from .serializers import GroupSerializer, JobTitleSerializer, SectionSerializer
+from .models import Grade, Group, JobLevel, JobTitle, Section
+from .serializers import (
+    GradeSerializer,
+    GroupSerializer,
+    JobLevelSerializer,
+    JobTitleSerializer,
+    SectionSerializer,
+)
 
 
 class OrganizationNodeAPIView(APIView):
@@ -308,5 +314,61 @@ class JobTitleView(OrganizationNodeAPIView):
         return super().patch(request, pk=pk)
 
     @method_decorator(permission_required("hris_organization.delete_jobtitle"))
+    def delete(self, request, pk):
+        return super().delete(request, pk=pk)
+
+
+class JobLevelView(OrganizationNodeAPIView):
+    model = JobLevel
+    serializer_class = JobLevelSerializer
+    permission_prefix = "joblevel"
+    search_fields = ("name", "code", "description")
+    filter_fields = ("company_id",)
+
+    @method_decorator(permission_required("hris_organization.view_joblevel"))
+    def get(self, request, pk=None):
+        return super().get(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.add_joblevel"))
+    def post(self, request):
+        return super().post(request)
+
+    @method_decorator(permission_required("hris_organization.change_joblevel"))
+    def put(self, request, pk):
+        return super().put(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.change_joblevel"))
+    def patch(self, request, pk):
+        return super().patch(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.delete_joblevel"))
+    def delete(self, request, pk):
+        return super().delete(request, pk=pk)
+
+
+class GradeView(OrganizationNodeAPIView):
+    model = Grade
+    serializer_class = GradeSerializer
+    permission_prefix = "grade"
+    search_fields = ("name", "code", "description")
+    filter_fields = ("company_id",)
+
+    @method_decorator(permission_required("hris_organization.view_grade"))
+    def get(self, request, pk=None):
+        return super().get(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.add_grade"))
+    def post(self, request):
+        return super().post(request)
+
+    @method_decorator(permission_required("hris_organization.change_grade"))
+    def put(self, request, pk):
+        return super().put(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.change_grade"))
+    def patch(self, request, pk):
+        return super().patch(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.delete_grade"))
     def delete(self, request, pk):
         return super().delete(request, pk=pk)

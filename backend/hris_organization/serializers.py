@@ -17,8 +17,14 @@ from rest_framework.fields import get_error_detail
 from base.models import Company
 from horilla.horilla_middlewares import get_selected_company
 
-from .models import Group, JobTitle, Section
-from .services import save_group, save_job_title, save_section
+from .models import Grade, Group, JobLevel, JobTitle, Section
+from .services import (
+    save_grade,
+    save_group,
+    save_job_level,
+    save_job_title,
+    save_section,
+)
 
 
 def _request_company_scope(request):
@@ -216,6 +222,50 @@ class JobTitleSerializer(OrganizationNodeSerializer):
             "section_name",
             "department_id",
             "department_name",
+            "company_id",
+            "company_names",
+            "effective_from",
+            "effective_to",
+            "is_active",
+            "created_at",
+            "created_by",
+            "modified_by",
+        )
+        read_only_fields = ("id", "created_at", "created_by", "modified_by")
+
+
+class JobLevelSerializer(OrganizationNodeSerializer):
+    save_service = staticmethod(save_job_level)
+
+    class Meta:
+        model = JobLevel
+        fields = (
+            "id",
+            "name",
+            "code",
+            "description",
+            "company_id",
+            "company_names",
+            "effective_from",
+            "effective_to",
+            "is_active",
+            "created_at",
+            "created_by",
+            "modified_by",
+        )
+        read_only_fields = ("id", "created_at", "created_by", "modified_by")
+
+
+class GradeSerializer(OrganizationNodeSerializer):
+    save_service = staticmethod(save_grade)
+
+    class Meta:
+        model = Grade
+        fields = (
+            "id",
+            "name",
+            "code",
+            "description",
             "company_id",
             "company_names",
             "effective_from",

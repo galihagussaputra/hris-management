@@ -2,7 +2,13 @@
 
 from django.urls import path
 
-from .api_views import GroupView, JobTitleView, SectionView
+from .api_views import (
+    GradeView,
+    GroupView,
+    JobLevelView,
+    JobTitleView,
+    SectionView,
+)
 
 urlpatterns = [
     path("sections/", SectionView.as_view(), name="api-organization-section-list"),
@@ -26,5 +32,21 @@ urlpatterns = [
         "job-titles/<int:pk>/",
         JobTitleView.as_view(),
         name="api-organization-job-title-detail",
+    ),
+    path(
+        "job-levels/",
+        JobLevelView.as_view(),
+        name="api-organization-job-level-list",
+    ),
+    path(
+        "job-levels/<int:pk>/",
+        JobLevelView.as_view(),
+        name="api-organization-job-level-detail",
+    ),
+    path("grades/", GradeView.as_view(), name="api-organization-grade-list"),
+    path(
+        "grades/<int:pk>/",
+        GradeView.as_view(),
+        name="api-organization-grade-detail",
     ),
 ]
