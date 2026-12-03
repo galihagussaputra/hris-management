@@ -1,0 +1,172 @@
+"""Forms for the first-party organization structure screens."""
+
+from __future__ import annotations
+
+from django import forms
+from django.utils.translation import gettext_lazy as _
+
+from base.methods import reload_queryset
+from base.models import Company, Department
+from horilla.horilla_middlewares import _thread_locals
+
+from .models import Group, Section
+from .services import save_group, save_section
+
+
+def _current_actor():
+    request = getattr(_thread_locals, "request", None)
+    user = getattr(request, "user", None)
+    if user is not None and getattr(user, "is_authenticated", False):
+        return user
+    return None
+
+
+class SectionForm(forms.ModelForm):
+    """Create/update a Section through the Phase 3A service."""
+
+    company_id = forms.ModelMultipleChoiceField(
+        queryset=Company.objects.none(),
+        required=True,
+        label=_("Company"),
+        widget=forms.SelectMultiple(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+    department_id = forms.ModelChoiceField(
+        queryset=Department.objects.none(),
+        required=True,
+        label=_("Department"),
+        widget=forms.Select(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+
+    cols = {
+        "name": 6,
+        "code": 6,
+        "department_id": 6,
+        "company_id": 6,
+        "effective_from": 6,
+        "effective_to": 6,
+        "description": 12,
+        "is_active": 12,
+    }
+
+    class Meta:
+        model = Section
+        fields = (
+            "name",
+            "code",
+            "description",
+            "department_id",
+            "company_id",
+            "effective_from",
+            "effective_to",
+            "is_active",
+        )
+        widgets = {
+            "effective_from": forms.DateInput(attrs={"type": "date"}),
+            "effective_to": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+        }
+        labels = {
+            "name": _("Name"),
+            "code": _("Code"),
+            "description": _("Description"),
+            "effective_from": _("Effective From"),
+            "effective_to": _("Effective To"),
+            "is_active": _("Active"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reload_queryset(self.fields)
+        if self.instance.pk:
+            self.fields["company_id"].initial = self.instance.company_id.all()
+
+    def save(self, commit=True):
+        if not commit:
+            return super().save(commit=False)
+        instance = super().save(commit=False)
+        company_ids = [company.pk for company in self.cleaned_data["company_id"]]
+        return save_section(instance, company_ids=company_ids, actor=_current_actor())
+
+
+class GroupForm(forms.ModelForm):
+    """Create/update a Group through the Phase 3A service."""
+
+    company_id = forms.ModelMultipleChoiceField(
+        queryset=Company.objects.none(),
+        required=True,
+        label=_("Company"),
+        widget=forms.SelectMultiple(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+    section_id = forms.ModelChoiceField(
+        queryset=Section.objects.none(),
+        required=True,
+        label=_("Section"),
+        widget=forms.Select(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+
+    cols = {
+        "name": 6,
+        "code": 6,
+        "section_id": 6,
+        "company_id": 6,
+        "effective_from": 6,
+        "effective_to": 6,
+        "description": 12,
+        "is_active": 12,
+    }
+
+    class Meta:
+        model = Group
+        fields = (
+            "name",
+            "code",
+            "description",
+            "section_id",
+            "company_id",
+            "effective_from",
+            "effective_to",
+            "is_active",
+        )
+        widgets = {
+            "effective_from": forms.DateInput(attrs={"type": "date"}),
+            "effective_to": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+        }
+        labels = {
+            "name": _("Name"),
+            "code": _("Code"),
+            "description": _("Description"),
+            "section_id": _("Section"),
+            "effective_from": _("Effective From"),
+            "effective_to": _("Effective To"),
+            "is_active": _("Active"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reload_queryset(self.fields)
+        if self.instance.pk:
+            self.fields["company_id"].initial = self.instance.company_id.all()
+            if self.instance.section_id_id:
+                self.fields["company_id"].queryset = self.fields[
+                    "company_id"
+                ].queryset.filter(
+                    pk__in=self.instance.section_id.company_id.values_list(
+                        "pk", flat=True
+                    )
+                )
+
+    def save(self, commit=True):
+        if not commit:
+            return super().save(commit=False)
+        instance = super().save(commit=False)
+        company_ids = [company.pk for company in self.cleaned_data["company_id"]]
+        return save_group(instance, company_ids=company_ids, actor=_current_actor())

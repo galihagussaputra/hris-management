@@ -113,6 +113,14 @@ def department_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("base.view_department")
 
 
+def section_accessibility(request, submenu, user_perms, *args, **kwargs):
+    return request.user.has_perm("hris_organization.view_section")
+
+
+def group_accessibility(request, submenu, user_perms, *args, **kwargs):
+    return request.user.has_perm("hris_organization.view_group")
+
+
 def job_position_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("base.view_jobposition")
 
@@ -386,6 +394,38 @@ class BaseSettings:
                 {
                     "text": _("Department Manager"),
                     "description": _("Manager assigned to the department"),
+                },
+            ],
+        },
+        {
+            "label": _("Sections"),
+            "url": reverse_lazy("organization-section-view"),
+            "accessibility": section_accessibility,
+            "search_entries": [
+                {"text": _("Sections"), "description": _("Name of the section")},
+                {
+                    "text": _("Section Department"),
+                    "description": _("Department the section belongs to"),
+                },
+                {
+                    "text": _("Section Company"),
+                    "description": _("Company scope of the section"),
+                },
+            ],
+        },
+        {
+            "label": _("Groups"),
+            "url": reverse_lazy("organization-group-view"),
+            "accessibility": group_accessibility,
+            "search_entries": [
+                {"text": _("Groups"), "description": _("Name of the group")},
+                {
+                    "text": _("Group Section"),
+                    "description": _("Section the group belongs to"),
+                },
+                {
+                    "text": _("Group Company"),
+                    "description": _("Company scope of the group"),
                 },
             ],
         },

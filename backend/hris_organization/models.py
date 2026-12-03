@@ -12,12 +12,14 @@ from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.db import models
 from django.db.models import Q
+from django.urls import reverse, reverse_lazy
 from django.utils.translation import gettext_lazy as _
 
 from base.horilla_company_manager import HorillaCompanyManager
 from base.models import Company, Department
 from horilla.models import HorillaModel
 from horilla_audit.models import HorillaAuditLog
+from horilla_views.cbv_methods import render_template
 
 
 class OrganizationScopedModel(HorillaModel):
@@ -52,6 +54,9 @@ class OrganizationScopedModel(HorillaModel):
 
     def company_names(self):
         return ", ".join(self.company_id.values_list("company", flat=True))
+
+    def status(self):
+        return _("Active") if self.is_active else _("Archived")
 
 
 class Section(OrganizationScopedModel):
@@ -93,6 +98,30 @@ class Section(OrganizationScopedModel):
 
     def __str__(self):
         return str(self.name)
+
+    def get_update_url(self):
+        return reverse_lazy("organization-section-update", kwargs={"pk": self.pk})
+
+    def get_archive_url(self):
+        return reverse_lazy("organization-section-archive", kwargs={"pk": self.pk})
+
+    def get_delete_instance(self):
+        return self.pk
+
+    def detail_view(self):
+        return reverse("organization-section-detail", kwargs={"pk": self.pk})
+
+    def actions(self):
+        return render_template(
+            path="hris_organization/section_actions.html",
+            context={"instance": self},
+        )
+
+    def detail_view_actions(self):
+        return render_template(
+            path="hris_organization/section_detail_actions.html",
+            context={"instance": self},
+        )
 
 
 class SectionCompany(models.Model):
@@ -156,6 +185,34 @@ class Group(OrganizationScopedModel):
 
     def __str__(self):
         return str(self.name)
+
+    def section_department(self):
+        """Department inherited through the parent Section, for list/detail columns."""
+        return self.section_id.department_id
+
+    def get_update_url(self):
+        return reverse_lazy("organization-group-update", kwargs={"pk": self.pk})
+
+    def get_archive_url(self):
+        return reverse_lazy("organization-group-archive", kwargs={"pk": self.pk})
+
+    def get_delete_instance(self):
+        return self.pk
+
+    def detail_view(self):
+        return reverse("organization-group-detail", kwargs={"pk": self.pk})
+
+    def actions(self):
+        return render_template(
+            path="hris_organization/group_actions.html",
+            context={"instance": self},
+        )
+
+    def detail_view_actions(self):
+        return render_template(
+            path="hris_organization/group_detail_actions.html",
+            context={"instance": self},
+        )
 
 
 class GroupCompany(models.Model):

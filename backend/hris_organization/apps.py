@@ -15,9 +15,12 @@ class HrisOrganizationConfig(AppConfig):
         from base.checks import EXEMPT
         from horilla.urls import urlpatterns
 
-        route = path("api/v1/organization/", include("hris_organization.api_urls"))
-        if route not in urlpatterns:
-            urlpatterns.append(route)
+        for route in (
+            path("api/v1/organization/", include("hris_organization.api_urls")),
+            path("", include("hris_organization.urls")),
+        ):
+            if route not in urlpatterns:
+                urlpatterns.append(route)
 
         for model in (
             "SectionCompany",

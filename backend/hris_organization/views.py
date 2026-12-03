@@ -1,0 +1,44 @@
+"""Web entry points for the organization structure settings pages."""
+
+from __future__ import annotations
+
+from django.contrib import messages
+from django.contrib.auth.decorators import login_required, permission_required
+from django.http import HttpResponse
+from django.shortcuts import get_object_or_404, render
+from django.utils.translation import gettext as _
+
+from .models import Group, Section
+
+
+@login_required
+@permission_required("hris_organization.view_section", raise_exception=True)
+def section_settings(request):
+    return render(request, "hris_organization/section.html")
+
+
+@login_required
+@permission_required("hris_organization.view_group", raise_exception=True)
+def group_settings(request):
+    return render(request, "hris_organization/group.html")
+
+
+def _toggle_active(request, model, pk, label):
+    instance = get_object_or_404(model.objects.get_queryset(), pk=pk)
+    instance.is_active = not instance.is_active
+    instance.save(update_fields=["is_active"])
+    state = _("active") if instance.is_active else _("archived")
+    messages.success(request, _("%(label)s is now %(state)s.") % {"label": label, "state": state})
+    return HttpResponse()
+
+
+@login_required
+@permission_required("hris_organization.change_section", raise_exception=True)
+def section_archive(request, pk):
+    return _toggle_active(request, Section, pk, _("Section"))
+
+
+@login_required
+@permission_required("hris_organization.change_group", raise_exception=True)
+def group_archive(request, pk):
+    return _toggle_active(request, Group, pk, _("Group"))
