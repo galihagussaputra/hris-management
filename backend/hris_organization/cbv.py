@@ -23,9 +23,21 @@ from horilla_views.generic.cbv.views import (
     HorillaNavView,
 )
 
-from .filters import GroupViewFilter, JobTitleViewFilter, SectionViewFilter
-from .forms import GroupForm, JobTitleForm, SectionForm
-from .models import Group, JobTitle, Section
+from .filters import (
+    GradeViewFilter,
+    GroupViewFilter,
+    JobLevelViewFilter,
+    JobTitleViewFilter,
+    SectionViewFilter,
+)
+from .forms import (
+    GradeForm,
+    GroupForm,
+    JobLevelForm,
+    JobTitleForm,
+    SectionForm,
+)
+from .models import Grade, Group, JobLevel, JobTitle, Section
 
 
 def _add_service_errors(form, exc: ValidationError):
@@ -374,6 +386,204 @@ class JobTitleFormView(AddOrChangePermissionMixin, HorillaFormView):
             _("Job title updated.")
             if is_update
             else _("Job title has been created successfully!")
+        )
+        messages.success(self.request, message)
+        return self.HttpResponse()
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_joblevel"), name="dispatch"
+)
+class JobLevelListView(OrganizationListView):
+    model = JobLevel
+    filter_class = JobLevelViewFilter
+    columns = [
+        (_("Job Level"), "name"),
+        (_("Code"), "code"),
+        (_("Company"), "company_names"),
+        (_("Status"), "status"),
+    ]
+    sortby_mapping = [
+        (_("Job Level"), "name"),
+        (_("Code"), "code"),
+    ]
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-job-level-list")
+        if self.request.user.has_perm("hris_organization.change_joblevel"):
+            self.action_method = "actions"
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_joblevel"), name="dispatch"
+)
+class JobLevelNavView(HorillaNavView):
+    nav_title = _("Job Levels")
+    filter_instance = JobLevelViewFilter()
+    filter_body_template = "hris_organization/job_level_filter.html"
+    template_name = "generic/inline_nav.html"
+    search_swap_target = "#listContainer"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-job-level-list")
+        if self.request.user.has_perm("hris_organization.add_joblevel"):
+            self.create_attrs = f"""
+                onclick="event.stopPropagation();"
+                hx-get="{reverse('organization-job-level-create')}"
+                hx-target="#genericModalBody"
+                data-toggle="oh-modal-toggle"
+                data-target="#genericModal"
+            """
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_joblevel"), name="dispatch"
+)
+class JobLevelDetailView(HorillaDetailedView):
+    model = JobLevel
+    title = _("Job Level Details")
+    header = {}
+    body = [
+        (_("Name"), "name"),
+        (_("Code"), "code"),
+        (_("Company"), "company_names"),
+        (_("Status"), "status"),
+        (_("Effective From"), "effective_from"),
+        (_("Effective To"), "effective_to"),
+        (_("Description"), "description"),
+    ]
+    action_method = "detail_view_actions"
+
+
+@method_decorator(login_required, name="dispatch")
+class JobLevelFormView(AddOrChangePermissionMixin, HorillaFormView):
+    add_perm = "hris_organization.add_joblevel"
+    change_perm = "hris_organization.change_joblevel"
+    model = JobLevel
+    form_class = JobLevelForm
+    new_display_title = _("Create Job Level")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.form.instance.pk:
+            self.form_class.verbose_name = _("Update Job Level")
+        return context
+
+    def form_valid(self, form: JobLevelForm) -> HttpResponse:
+        is_update = bool(form.instance.pk)
+        try:
+            form.save()
+        except ValidationError as exc:
+            _add_service_errors(form, exc)
+            return self.form_invalid(form)
+        message = (
+            _("Job level updated.")
+            if is_update
+            else _("Job level has been created successfully!")
+        )
+        messages.success(self.request, message)
+        return self.HttpResponse()
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_grade"), name="dispatch"
+)
+class GradeListView(OrganizationListView):
+    model = Grade
+    filter_class = GradeViewFilter
+    columns = [
+        (_("Grade"), "name"),
+        (_("Code"), "code"),
+        (_("Company"), "company_names"),
+        (_("Status"), "status"),
+    ]
+    sortby_mapping = [
+        (_("Grade"), "name"),
+        (_("Code"), "code"),
+    ]
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-grade-list")
+        if self.request.user.has_perm("hris_organization.change_grade"):
+            self.action_method = "actions"
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_grade"), name="dispatch"
+)
+class GradeNavView(HorillaNavView):
+    nav_title = _("Grades")
+    filter_instance = GradeViewFilter()
+    filter_body_template = "hris_organization/grade_filter.html"
+    template_name = "generic/inline_nav.html"
+    search_swap_target = "#listContainer"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-grade-list")
+        if self.request.user.has_perm("hris_organization.add_grade"):
+            self.create_attrs = f"""
+                onclick="event.stopPropagation();"
+                hx-get="{reverse('organization-grade-create')}"
+                hx-target="#genericModalBody"
+                data-toggle="oh-modal-toggle"
+                data-target="#genericModal"
+            """
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_grade"), name="dispatch"
+)
+class GradeDetailView(HorillaDetailedView):
+    model = Grade
+    title = _("Grade Details")
+    header = {}
+    body = [
+        (_("Name"), "name"),
+        (_("Code"), "code"),
+        (_("Company"), "company_names"),
+        (_("Status"), "status"),
+        (_("Effective From"), "effective_from"),
+        (_("Effective To"), "effective_to"),
+        (_("Description"), "description"),
+    ]
+    action_method = "detail_view_actions"
+
+
+@method_decorator(login_required, name="dispatch")
+class GradeFormView(AddOrChangePermissionMixin, HorillaFormView):
+    add_perm = "hris_organization.add_grade"
+    change_perm = "hris_organization.change_grade"
+    model = Grade
+    form_class = GradeForm
+    new_display_title = _("Create Grade")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.form.instance.pk:
+            self.form_class.verbose_name = _("Update Grade")
+        return context
+
+    def form_valid(self, form: GradeForm) -> HttpResponse:
+        is_update = bool(form.instance.pk)
+        try:
+            form.save()
+        except ValidationError as exc:
+            _add_service_errors(form, exc)
+            return self.form_invalid(form)
+        message = (
+            _("Grade updated.")
+            if is_update
+            else _("Grade has been created successfully!")
         )
         messages.success(self.request, message)
         return self.HttpResponse()

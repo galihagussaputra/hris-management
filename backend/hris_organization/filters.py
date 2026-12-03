@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from base.models import Department
 from horilla.filters import HorillaFilterSet
 
-from .models import Group, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, Section
 
 STATUS_CHOICES = (
     ("", _("All")),
@@ -100,4 +100,34 @@ class JobTitleViewFilter(OrganizationNodeFilter):
             | Q(group_id__name__icontains=value)
             | Q(group_id__section_id__name__icontains=value)
             | Q(group_id__section_id__department_id__department__icontains=value)
+        ).distinct()
+
+
+class JobLevelViewFilter(OrganizationNodeFilter):
+    search = django_filters.CharFilter(method="search_job_level")
+
+    class Meta:
+        model = JobLevel
+        fields = ["company_id"]
+
+    def search_job_level(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value)
+            | Q(code__icontains=value)
+            | Q(description__icontains=value)
+        ).distinct()
+
+
+class GradeViewFilter(OrganizationNodeFilter):
+    search = django_filters.CharFilter(method="search_grade")
+
+    class Meta:
+        model = Grade
+        fields = ["company_id"]
+
+    def search_grade(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value)
+            | Q(code__icontains=value)
+            | Q(description__icontains=value)
         ).distinct()

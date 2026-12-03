@@ -355,6 +355,30 @@ class JobLevel(OrganizationScopedModel):
     def __str__(self):
         return str(self.name)
 
+    def get_update_url(self):
+        return reverse_lazy("organization-job-level-update", kwargs={"pk": self.pk})
+
+    def get_archive_url(self):
+        return reverse_lazy("organization-job-level-archive", kwargs={"pk": self.pk})
+
+    def get_delete_instance(self):
+        return self.pk
+
+    def detail_view(self):
+        return reverse("organization-job-level-detail", kwargs={"pk": self.pk})
+
+    def actions(self):
+        return render_template(
+            path="hris_organization/job_level_actions.html",
+            context={"instance": self},
+        )
+
+    def detail_view_actions(self):
+        return render_template(
+            path="hris_organization/job_level_detail_actions.html",
+            context={"instance": self},
+        )
+
 
 class JobLevelCompany(models.Model):
     """Explicit company scope row for a JobLevel."""
@@ -400,6 +424,30 @@ class Grade(OrganizationScopedModel):
 
     def __str__(self):
         return str(self.name)
+
+    def get_update_url(self):
+        return reverse_lazy("organization-grade-update", kwargs={"pk": self.pk})
+
+    def get_archive_url(self):
+        return reverse_lazy("organization-grade-archive", kwargs={"pk": self.pk})
+
+    def get_delete_instance(self):
+        return self.pk
+
+    def detail_view(self):
+        return reverse("organization-grade-detail", kwargs={"pk": self.pk})
+
+    def actions(self):
+        return render_template(
+            path="hris_organization/grade_actions.html",
+            context={"instance": self},
+        )
+
+    def detail_view_actions(self):
+        return render_template(
+            path="hris_organization/grade_detail_actions.html",
+            context={"instance": self},
+        )
 
 
 class GradeCompany(models.Model):

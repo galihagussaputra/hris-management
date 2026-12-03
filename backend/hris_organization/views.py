@@ -8,7 +8,7 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 
-from .models import Group, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, Section
 
 
 @login_required
@@ -27,6 +27,18 @@ def group_settings(request):
 @permission_required("hris_organization.view_jobtitle", raise_exception=True)
 def job_title_settings(request):
     return render(request, "hris_organization/job_title.html")
+
+
+@login_required
+@permission_required("hris_organization.view_joblevel", raise_exception=True)
+def job_level_settings(request):
+    return render(request, "hris_organization/job_level.html")
+
+
+@login_required
+@permission_required("hris_organization.view_grade", raise_exception=True)
+def grade_settings(request):
+    return render(request, "hris_organization/grade.html")
 
 
 def _toggle_active(request, model, pk, label):
@@ -54,3 +66,15 @@ def group_archive(request, pk):
 @permission_required("hris_organization.change_jobtitle", raise_exception=True)
 def job_title_archive(request, pk):
     return _toggle_active(request, JobTitle, pk, _("Job title"))
+
+
+@login_required
+@permission_required("hris_organization.change_joblevel", raise_exception=True)
+def job_level_archive(request, pk):
+    return _toggle_active(request, JobLevel, pk, _("Job level"))
+
+
+@login_required
+@permission_required("hris_organization.change_grade", raise_exception=True)
+def grade_archive(request, pk):
+    return _toggle_active(request, Grade, pk, _("Grade"))

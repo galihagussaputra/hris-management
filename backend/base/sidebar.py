@@ -125,6 +125,14 @@ def job_title_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("hris_organization.view_jobtitle")
 
 
+def job_level_accessibility(request, submenu, user_perms, *args, **kwargs):
+    return request.user.has_perm("hris_organization.view_joblevel")
+
+
+def grade_accessibility(request, submenu, user_perms, *args, **kwargs):
+    return request.user.has_perm("hris_organization.view_grade")
+
+
 def job_position_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("base.view_jobposition")
 
@@ -446,6 +454,33 @@ class BaseSettings:
                 {
                     "text": _("Job Title Company"),
                     "description": _("Company scope of the job title"),
+                },
+            ],
+        },
+        {
+            "label": _("Job Levels"),
+            "url": reverse_lazy("organization-job-level-view"),
+            "accessibility": job_level_accessibility,
+            "search_entries": [
+                {
+                    "text": _("Job Levels"),
+                    "description": _("Name of the job level"),
+                },
+                {
+                    "text": _("Job Level Company"),
+                    "description": _("Company scope of the job level"),
+                },
+            ],
+        },
+        {
+            "label": _("Grades"),
+            "url": reverse_lazy("organization-grade-view"),
+            "accessibility": grade_accessibility,
+            "search_entries": [
+                {"text": _("Grades"), "description": _("Name of the grade")},
+                {
+                    "text": _("Grade Company"),
+                    "description": _("Company scope of the grade"),
                 },
             ],
         },

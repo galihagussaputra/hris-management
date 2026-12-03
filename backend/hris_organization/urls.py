@@ -119,3 +119,77 @@ urlpatterns += [
         name="organization-job-title-archive",
     ),
 ]
+
+
+urlpatterns += [
+    path(
+        "settings/organization/job-levels/",
+        views.job_level_settings,
+        name="organization-job-level-view",
+    ),
+    path(
+        "organization/job-level-list/",
+        cbv.JobLevelListView.as_view(),
+        name="organization-job-level-list",
+    ),
+    path(
+        "organization/job-level-nav/",
+        cbv.JobLevelNavView.as_view(),
+        name="organization-job-level-nav",
+    ),
+    path(
+        "organization/job-level-detail/<int:pk>/",
+        cbv.JobLevelDetailView.as_view(),
+        name="organization-job-level-detail",
+    ),
+    path(
+        "organization/job-level-create/",
+        cbv.JobLevelFormView.as_view(),
+        name="organization-job-level-create",
+    ),
+    path(
+        "organization/job-level-update/<int:pk>/",
+        cbv.JobLevelFormView.as_view(),
+        name="organization-job-level-update",
+    ),
+    path(
+        "organization/job-level-archive/<int:pk>/",
+        views.job_level_archive,
+        name="organization-job-level-archive",
+    ),
+    path(
+        "settings/organization/grades/",
+        views.grade_settings,
+        name="organization-grade-view",
+    ),
+    path(
+        "organization/grade-list/",
+        cbv.GradeListView.as_view(),
+        name="organization-grade-list",
+    ),
+    path(
+        "organization/grade-nav/",
+        cbv.GradeNavView.as_view(),
+        name="organization-grade-nav",
+    ),
+    path(
+        "organization/grade-detail/<int:pk>/",
+        cbv.GradeDetailView.as_view(),
+        name="organization-grade-detail",
+    ),
+    path(
+        "organization/grade-create/",
+        cbv.GradeFormView.as_view(),
+        name="organization-grade-create",
+    ),
+    path(
+        "organization/grade-update/<int:pk>/",
+        cbv.GradeFormView.as_view(),
+        name="organization-grade-update",
+    ),
+    path(
+        "organization/grade-archive/<int:pk>/",
+        views.grade_archive,
+        name="organization-grade-archive",
+    ),
+]

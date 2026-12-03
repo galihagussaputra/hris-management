@@ -1,0 +1,29 @@
+{% load i18n %}
+{% if perms.hris_organization.change_joblevel %}
+    <div class="oh-btn-group" style="width: 100%">
+        <a
+            href="#"
+            class="oh-btn oh-btn--light-bkg oh-btn--secondary"
+            style="width: 50%"
+            hx-get="{{ instance.get_update_url }}"
+            hx-target="#genericModalBody"
+            data-target="#genericModal"
+            data-toggle="oh-modal-toggle"
+        >
+            <ion-icon name="create-outline"></ion-icon>
+            {% trans "Edit" %}
+        </a>
+        <a
+            href="#"
+            class="oh-btn oh-btn--primary"
+            style="width: 50%"
+            hx-get="{{ instance.get_archive_url }}"
+            hx-swap="none"
+            hx-confirm="{% if instance.is_active %}{% trans 'Do you want to archive this job level?' %}{% else %}{% trans 'Do you want to restore this job level?' %}{% endif %}"
+            hx-on::after-request="if (event.detail.successful) { $('.oh-modal--show').removeClass('oh-modal--show'); $('#reloadMessagesButton').click(); $('.reload-record').click(); }"
+        >
+            <ion-icon name="archive-outline"></ion-icon>
+            {% if instance.is_active %}{% trans "Archive" %}{% else %}{% trans "Restore" %}{% endif %}
+        </a>
+    </div>
+{% endif %}

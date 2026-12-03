@@ -9,8 +9,14 @@ from base.methods import reload_queryset
 from base.models import Company, Department
 from horilla.horilla_middlewares import _thread_locals
 
-from .models import Group, JobTitle, Section
-from .services import save_group, save_job_title, save_section
+from .models import Grade, Group, JobLevel, JobTitle, Section
+from .services import (
+    save_grade,
+    save_group,
+    save_job_level,
+    save_job_title,
+    save_section,
+)
 
 
 def _current_actor():
@@ -252,3 +258,127 @@ class JobTitleForm(forms.ModelForm):
         return save_job_title(
             instance, company_ids=company_ids, actor=_current_actor()
         )
+
+
+class JobLevelForm(forms.ModelForm):
+    """Create/update a JobLevel through the Phase 3A service."""
+
+    company_id = forms.ModelMultipleChoiceField(
+        queryset=Company.objects.none(),
+        required=True,
+        label=_("Company"),
+        widget=forms.SelectMultiple(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+
+    cols = {
+        "name": 6,
+        "code": 6,
+        "company_id": 6,
+        "effective_from": 6,
+        "effective_to": 6,
+        "description": 12,
+        "is_active": 12,
+    }
+
+    class Meta:
+        model = JobLevel
+        fields = (
+            "name",
+            "code",
+            "description",
+            "company_id",
+            "effective_from",
+            "effective_to",
+            "is_active",
+        )
+        widgets = {
+            "effective_from": forms.DateInput(attrs={"type": "date"}),
+            "effective_to": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+        }
+        labels = {
+            "name": _("Name"),
+            "code": _("Code"),
+            "description": _("Description"),
+            "effective_from": _("Effective From"),
+            "effective_to": _("Effective To"),
+            "is_active": _("Active"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reload_queryset(self.fields)
+        if self.instance.pk:
+            self.fields["company_id"].initial = self.instance.company_id.all()
+
+    def save(self, commit=True):
+        if not commit:
+            return super().save(commit=False)
+        instance = super().save(commit=False)
+        company_ids = [company.pk for company in self.cleaned_data["company_id"]]
+        return save_job_level(
+            instance, company_ids=company_ids, actor=_current_actor()
+        )
+
+
+class GradeForm(forms.ModelForm):
+    """Create/update a Grade through the Phase 3A service."""
+
+    company_id = forms.ModelMultipleChoiceField(
+        queryset=Company.objects.none(),
+        required=True,
+        label=_("Company"),
+        widget=forms.SelectMultiple(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+
+    cols = {
+        "name": 6,
+        "code": 6,
+        "company_id": 6,
+        "effective_from": 6,
+        "effective_to": 6,
+        "description": 12,
+        "is_active": 12,
+    }
+
+    class Meta:
+        model = Grade
+        fields = (
+            "name",
+            "code",
+            "description",
+            "company_id",
+            "effective_from",
+            "effective_to",
+            "is_active",
+        )
+        widgets = {
+            "effective_from": forms.DateInput(attrs={"type": "date"}),
+            "effective_to": forms.DateInput(attrs={"type": "date"}),
+            "description": forms.Textarea(attrs={"rows": 3}),
+        }
+        labels = {
+            "name": _("Name"),
+            "code": _("Code"),
+            "description": _("Description"),
+            "effective_from": _("Effective From"),
+            "effective_to": _("Effective To"),
+            "is_active": _("Active"),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reload_queryset(self.fields)
+        if self.instance.pk:
+            self.fields["company_id"].initial = self.instance.company_id.all()
+
+    def save(self, commit=True):
+        if not commit:
+            return super().save(commit=False)
+        instance = super().save(commit=False)
+        company_ids = [company.pk for company in self.cleaned_data["company_id"]]
+        return save_grade(instance, company_ids=company_ids, actor=_current_actor())
