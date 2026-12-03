@@ -17,8 +17,8 @@ from rest_framework.fields import get_error_detail
 from base.models import Company
 from horilla.horilla_middlewares import get_selected_company
 
-from .models import Group, Section
-from .services import save_group, save_section
+from .models import Group, JobTitle, Section
+from .services import save_group, save_job_title, save_section
 
 
 def _request_company_scope(request):
@@ -171,6 +171,47 @@ class GroupSerializer(OrganizationNodeSerializer):
             "name",
             "code",
             "description",
+            "section_id",
+            "section_name",
+            "department_id",
+            "department_name",
+            "company_id",
+            "company_names",
+            "effective_from",
+            "effective_to",
+            "is_active",
+            "created_at",
+            "created_by",
+            "modified_by",
+        )
+        read_only_fields = ("id", "created_at", "created_by", "modified_by")
+
+
+class JobTitleSerializer(OrganizationNodeSerializer):
+    group_name = serializers.CharField(source="group_id.name", read_only=True)
+    section_id = serializers.IntegerField(
+        source="group_id.section_id_id", read_only=True
+    )
+    section_name = serializers.CharField(
+        source="group_id.section_id.name", read_only=True
+    )
+    department_id = serializers.IntegerField(
+        source="group_id.section_id.department_id_id", read_only=True
+    )
+    department_name = serializers.CharField(
+        source="group_id.section_id.department_id.department", read_only=True
+    )
+    save_service = staticmethod(save_job_title)
+
+    class Meta:
+        model = JobTitle
+        fields = (
+            "id",
+            "name",
+            "code",
+            "description",
+            "group_id",
+            "group_name",
             "section_id",
             "section_name",
             "department_id",

@@ -15,8 +15,8 @@ from horilla.horilla_middlewares import get_selected_company
 from horilla_api.api_decorators.base.decorators import permission_required
 from horilla_api.api_methods.base.pagination import HorillaPageNumberPagination
 
-from .models import Group, Section
-from .serializers import GroupSerializer, SectionSerializer
+from .models import Group, JobTitle, Section
+from .serializers import GroupSerializer, JobTitleSerializer, SectionSerializer
 
 
 class OrganizationNodeAPIView(APIView):
@@ -33,6 +33,7 @@ class OrganizationNodeAPIView(APIView):
     permission_prefix = None
     search_fields = ("name", "code", "description")
     filter_fields = ()
+    filter_map = {}
     ordering_fields = ("name", "code", "created_at", "is_active")
     default_ordering = "name"
 
@@ -92,8 +93,9 @@ class OrganizationNodeAPIView(APIView):
             value = self.request.query_params.get(field)
             if value in (None, ""):
                 continue
+            orm_field = self.filter_map.get(field, field)
             try:
-                queryset = queryset.filter(**{field: value})
+                queryset = queryset.filter(**{orm_field: value})
             except (TypeError, ValueError, DjangoValidationError) as exc:
                 raise DjangoValidationError(
                     {field: _("Invalid filter value.")}
@@ -267,5 +269,44 @@ class GroupView(OrganizationNodeAPIView):
         return super().patch(request, pk=pk)
 
     @method_decorator(permission_required("hris_organization.delete_group"))
+    def delete(self, request, pk):
+        return super().delete(request, pk=pk)
+
+
+class JobTitleView(OrganizationNodeAPIView):
+    model = JobTitle
+    serializer_class = JobTitleSerializer
+    permission_prefix = "jobtitle"
+    search_fields = (
+        "name",
+        "code",
+        "description",
+        "group_id__name",
+        "group_id__section_id__name",
+        "group_id__section_id__department_id__department",
+    )
+    filter_fields = ("group_id", "section_id", "department_id", "company_id")
+    filter_map = {
+        "section_id": "group_id__section_id",
+        "department_id": "group_id__section_id__department_id",
+    }
+
+    @method_decorator(permission_required("hris_organization.view_jobtitle"))
+    def get(self, request, pk=None):
+        return super().get(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.add_jobtitle"))
+    def post(self, request):
+        return super().post(request)
+
+    @method_decorator(permission_required("hris_organization.change_jobtitle"))
+    def put(self, request, pk):
+        return super().put(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.change_jobtitle"))
+    def patch(self, request, pk):
+        return super().patch(request, pk=pk)
+
+    @method_decorator(permission_required("hris_organization.delete_jobtitle"))
     def delete(self, request, pk):
         return super().delete(request, pk=pk)

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from .api_views import GroupView, SectionView
+from .api_views import GroupView, JobTitleView, SectionView
 
 urlpatterns = [
     path("sections/", SectionView.as_view(), name="api-organization-section-list"),
@@ -16,5 +16,15 @@ urlpatterns = [
         "groups/<int:pk>/",
         GroupView.as_view(),
         name="api-organization-group-detail",
+    ),
+    path(
+        "job-titles/",
+        JobTitleView.as_view(),
+        name="api-organization-job-title-list",
+    ),
+    path(
+        "job-titles/<int:pk>/",
+        JobTitleView.as_view(),
+        name="api-organization-job-title-detail",
     ),
 ]
