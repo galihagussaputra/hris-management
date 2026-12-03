@@ -121,6 +121,10 @@ def group_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("hris_organization.view_group")
 
 
+def job_title_accessibility(request, submenu, user_perms, *args, **kwargs):
+    return request.user.has_perm("hris_organization.view_jobtitle")
+
+
 def job_position_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("base.view_jobposition")
 
@@ -426,6 +430,22 @@ class BaseSettings:
                 {
                     "text": _("Group Company"),
                     "description": _("Company scope of the group"),
+                },
+            ],
+        },
+        {
+            "label": _("Job Titles"),
+            "url": reverse_lazy("organization-job-title-view"),
+            "accessibility": job_title_accessibility,
+            "search_entries": [
+                {"text": _("Job Titles"), "description": _("Name of the job title")},
+                {
+                    "text": _("Job Title Group"),
+                    "description": _("Group the job title belongs to"),
+                },
+                {
+                    "text": _("Job Title Company"),
+                    "description": _("Company scope of the job title"),
                 },
             ],
         },

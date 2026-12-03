@@ -23,9 +23,9 @@ from horilla_views.generic.cbv.views import (
     HorillaNavView,
 )
 
-from .filters import GroupViewFilter, SectionViewFilter
-from .forms import GroupForm, SectionForm
-from .models import Group, Section
+from .filters import GroupViewFilter, JobTitleViewFilter, SectionViewFilter
+from .forms import GroupForm, JobTitleForm, SectionForm
+from .models import Group, JobTitle, Section
 
 
 def _add_service_errors(form, exc: ValidationError):
@@ -268,6 +268,112 @@ class GroupFormView(AddOrChangePermissionMixin, HorillaFormView):
             _("Group updated.")
             if is_update
             else _("Group has been created successfully!")
+        )
+        messages.success(self.request, message)
+        return self.HttpResponse()
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_jobtitle"), name="dispatch"
+)
+class JobTitleListView(OrganizationListView):
+    model = JobTitle
+    filter_class = JobTitleViewFilter
+    columns = [
+        (_("Job Title"), "name"),
+        (_("Code"), "code"),
+        (_("Group"), "group_id"),
+        (_("Section"), "group_section"),
+        (_("Department"), "group_department"),
+        (_("Company"), "company_names"),
+        (_("Status"), "status"),
+    ]
+    sortby_mapping = [
+        (_("Job Title"), "name"),
+        (_("Code"), "code"),
+        (_("Group"), "group_id__name"),
+    ]
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-job-title-list")
+        if self.request.user.has_perm("hris_organization.change_jobtitle"):
+            self.action_method = "actions"
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_jobtitle"), name="dispatch"
+)
+class JobTitleNavView(HorillaNavView):
+    nav_title = _("Job Titles")
+    filter_instance = JobTitleViewFilter()
+    filter_body_template = "hris_organization/job_title_filter.html"
+    template_name = "generic/inline_nav.html"
+    search_swap_target = "#listContainer"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-job-title-list")
+        if self.request.user.has_perm("hris_organization.add_jobtitle"):
+            self.create_attrs = f"""
+                onclick="event.stopPropagation();"
+                hx-get="{reverse('organization-job-title-create')}"
+                hx-target="#genericModalBody"
+                data-toggle="oh-modal-toggle"
+                data-target="#genericModal"
+            """
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_jobtitle"), name="dispatch"
+)
+class JobTitleDetailView(HorillaDetailedView):
+    model = JobTitle
+    title = _("Job Title Details")
+    header = {}
+    body = [
+        (_("Name"), "name"),
+        (_("Code"), "code"),
+        (_("Group"), "group_id"),
+        (_("Section"), "group_section"),
+        (_("Department"), "group_department"),
+        (_("Company"), "company_names"),
+        (_("Status"), "status"),
+        (_("Effective From"), "effective_from"),
+        (_("Effective To"), "effective_to"),
+        (_("Description"), "description"),
+    ]
+    action_method = "detail_view_actions"
+
+
+@method_decorator(login_required, name="dispatch")
+class JobTitleFormView(AddOrChangePermissionMixin, HorillaFormView):
+    add_perm = "hris_organization.add_jobtitle"
+    change_perm = "hris_organization.change_jobtitle"
+    model = JobTitle
+    form_class = JobTitleForm
+    new_display_title = _("Create Job Title")
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.form.instance.pk:
+            self.form_class.verbose_name = _("Update Job Title")
+        return context
+
+    def form_valid(self, form: JobTitleForm) -> HttpResponse:
+        is_update = bool(form.instance.pk)
+        try:
+            form.save()
+        except ValidationError as exc:
+            _add_service_errors(form, exc)
+            return self.form_invalid(form)
+        message = (
+            _("Job title updated.")
+            if is_update
+            else _("Job title has been created successfully!")
         )
         messages.success(self.request, message)
         return self.HttpResponse()

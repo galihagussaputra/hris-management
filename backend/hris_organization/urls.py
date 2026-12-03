@@ -80,3 +80,42 @@ urlpatterns = [
         name="organization-group-archive",
     ),
 ]
+
+
+urlpatterns += [
+    path(
+        "settings/organization/job-titles/",
+        views.job_title_settings,
+        name="organization-job-title-view",
+    ),
+    path(
+        "organization/job-title-list/",
+        cbv.JobTitleListView.as_view(),
+        name="organization-job-title-list",
+    ),
+    path(
+        "organization/job-title-nav/",
+        cbv.JobTitleNavView.as_view(),
+        name="organization-job-title-nav",
+    ),
+    path(
+        "organization/job-title-detail/<int:pk>/",
+        cbv.JobTitleDetailView.as_view(),
+        name="organization-job-title-detail",
+    ),
+    path(
+        "organization/job-title-create/",
+        cbv.JobTitleFormView.as_view(),
+        name="organization-job-title-create",
+    ),
+    path(
+        "organization/job-title-update/<int:pk>/",
+        cbv.JobTitleFormView.as_view(),
+        name="organization-job-title-update",
+    ),
+    path(
+        "organization/job-title-archive/<int:pk>/",
+        views.job_title_archive,
+        name="organization-job-title-archive",
+    ),
+]

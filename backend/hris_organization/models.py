@@ -277,6 +277,38 @@ class JobTitle(OrganizationScopedModel):
     def __str__(self):
         return str(self.name)
 
+    def group_section(self):
+        """Section inherited through the parent Group, for list/detail columns."""
+        return self.group_id.section_id
+
+    def group_department(self):
+        """Department inherited through Group -> Section, for list/detail columns."""
+        return self.group_id.section_id.department_id
+
+    def get_update_url(self):
+        return reverse_lazy("organization-job-title-update", kwargs={"pk": self.pk})
+
+    def get_archive_url(self):
+        return reverse_lazy("organization-job-title-archive", kwargs={"pk": self.pk})
+
+    def get_delete_instance(self):
+        return self.pk
+
+    def detail_view(self):
+        return reverse("organization-job-title-detail", kwargs={"pk": self.pk})
+
+    def actions(self):
+        return render_template(
+            path="hris_organization/job_title_actions.html",
+            context={"instance": self},
+        )
+
+    def detail_view_actions(self):
+        return render_template(
+            path="hris_organization/job_title_detail_actions.html",
+            context={"instance": self},
+        )
+
 
 class JobTitleCompany(models.Model):
     """Explicit company scope row for a JobTitle."""

@@ -9,7 +9,7 @@ from django.utils.translation import gettext_lazy as _
 from base.models import Department
 from horilla.filters import HorillaFilterSet
 
-from .models import Group, Section
+from .models import Group, JobTitle, Section
 
 STATUS_CHOICES = (
     ("", _("All")),
@@ -68,4 +68,36 @@ class GroupViewFilter(OrganizationNodeFilter):
             | Q(description__icontains=value)
             | Q(section_id__name__icontains=value)
             | Q(section_id__department_id__department__icontains=value)
+        ).distinct()
+
+
+class JobTitleViewFilter(OrganizationNodeFilter):
+    search = django_filters.CharFilter(method="search_job_title")
+    group_id = django_filters.ModelChoiceFilter(
+        queryset=Group.objects.all(),
+        label=_("Group"),
+    )
+    section_id = django_filters.ModelChoiceFilter(
+        queryset=Section.objects.all(),
+        field_name="group_id__section_id",
+        label=_("Section"),
+    )
+    department_id = django_filters.ModelChoiceFilter(
+        queryset=Department.objects.all(),
+        field_name="group_id__section_id__department_id",
+        label=_("Department"),
+    )
+
+    class Meta:
+        model = JobTitle
+        fields = ["company_id"]
+
+    def search_job_title(self, queryset, name, value):
+        return queryset.filter(
+            Q(name__icontains=value)
+            | Q(code__icontains=value)
+            | Q(description__icontains=value)
+            | Q(group_id__name__icontains=value)
+            | Q(group_id__section_id__name__icontains=value)
+            | Q(group_id__section_id__department_id__department__icontains=value)
         ).distinct()
