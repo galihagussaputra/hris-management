@@ -15,12 +15,13 @@ from horilla.horilla_middlewares import get_selected_company
 from horilla_api.api_decorators.base.decorators import permission_required
 from horilla_api.api_methods.base.pagination import HorillaPageNumberPagination
 
-from .models import Grade, Group, JobLevel, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, PositionTitleMapping, Section
 from .serializers import (
     GradeSerializer,
     GroupSerializer,
     JobLevelSerializer,
     JobTitleSerializer,
+    PositionTitleMappingSerializer,
     SectionSerializer,
 )
 
@@ -38,6 +39,7 @@ class OrganizationNodeAPIView(APIView):
     serializer_class = None
     permission_prefix = None
     search_fields = ("name", "code", "description")
+    has_active = True
     filter_fields = ()
     filter_map = {}
     ordering_fields = ("name", "code", "created_at", "is_active")
@@ -72,21 +74,22 @@ class OrganizationNodeAPIView(APIView):
     def list_queryset(self):
         queryset = self.base_queryset()
 
-        raw_active = self.request.query_params.get("is_active")
-        if raw_active is None:
-            queryset = queryset.filter(is_active=True)
-        else:
-            active = raw_active.strip().lower()
-            if active in {"all", "any"}:
-                pass
-            elif active in {"true", "1", "active"}:
+        if self.has_active:
+            raw_active = self.request.query_params.get("is_active")
+            if raw_active is None:
                 queryset = queryset.filter(is_active=True)
-            elif active in {"false", "0", "inactive"}:
-                queryset = queryset.filter(is_active=False)
             else:
-                raise DjangoValidationError(
-                    {"is_active": _("Use true, false, or all.")}
-                )
+                active = raw_active.strip().lower()
+                if active in {"all", "any"}:
+                    pass
+                elif active in {"true", "1", "active"}:
+                    queryset = queryset.filter(is_active=True)
+                elif active in {"false", "0", "inactive"}:
+                    queryset = queryset.filter(is_active=False)
+                else:
+                    raise DjangoValidationError(
+                        {"is_active": _("Use true, false, or all.")}
+                    )
 
         search = self.request.query_params.get("search", "").strip()
         if search:
@@ -372,3 +375,94 @@ class GradeView(OrganizationNodeAPIView):
     @method_decorator(permission_required("hris_organization.delete_grade"))
     def delete(self, request, pk):
         return super().delete(request, pk=pk)
+
+
+class PositionTitleMappingView(OrganizationNodeAPIView):
+    """Compatibility bridge: one Position may map to at most one JobTitle."""
+
+    model = PositionTitleMapping
+    serializer_class = PositionTitleMappingSerializer
+    permission_prefix = "positiontitlemapping"
+    has_active = False
+    search_fields = (
+        "job_position__job_position",
+        "job_title__name",
+        "job_title__group_id__name",
+        "job_title__group_id__section_id__name",
+        "job_title__group_id__section_id__department_id__department",
+    )
+    filter_fields = ("job_position", "job_title", "department_id", "company_id")
+    filter_map = {
+        "department_id": "job_position__department_id",
+        "company_id": "job_title__company_id",
+    }
+    ordering_fields = ("mapped_at", "job_position__job_position", "job_title__name")
+    default_ordering = "-mapped_at"
+
+    def base_queryset(self):
+        queryset = self.model.objects.select_related(
+            "job_position",
+            "job_position__department_id",
+            "job_title",
+            "job_title__group_id",
+            "job_title__group_id__section_id",
+            "job_title__group_id__section_id__department_id",
+        )
+        request = self.request
+        company = get_selected_company()
+
+        if not company:
+            if request.user.is_superuser:
+                return queryset
+            return queryset.none()
+
+        if company == "all":
+            if request.user.is_superuser:
+                return queryset
+            allowed = getattr(request, "all_my_company_ids", None)
+            if allowed is None:
+                allowed = getattr(request, "allowed_company_ids", None)
+            if not allowed:
+                return queryset.none()
+            return queryset.filter(job_title__company_id__in=allowed)
+
+        return queryset.filter(job_title__company_id=company)
+
+    @method_decorator(
+        permission_required("hris_organization.view_positiontitlemapping")
+    )
+    def get(self, request, pk=None):
+        return super().get(request, pk=pk)
+
+    @method_decorator(
+        permission_required("hris_organization.add_positiontitlemapping")
+    )
+    def post(self, request):
+        return super().post(request)
+
+    @method_decorator(
+        permission_required("hris_organization.change_positiontitlemapping")
+    )
+    def put(self, request, pk):
+        return super().put(request, pk=pk)
+
+    @method_decorator(
+        permission_required("hris_organization.change_positiontitlemapping")
+    )
+    def patch(self, request, pk):
+        return super().patch(request, pk=pk)
+
+    @method_decorator(
+        permission_required("hris_organization.delete_positiontitlemapping")
+    )
+    def delete(self, request, pk):
+        # The bridge has no is_active lifecycle; removing the mapping never
+        # touches the upstream Position or the first-party JobTitle.
+        instance = self.get_object(pk)
+        if instance is None:
+            return Response(
+                {"error": _("Organization record not found.")},
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        instance.delete()
+        return Response(status=status.HTTP_204_NO_CONTENT)

@@ -14,15 +14,16 @@ from django.utils.translation import gettext_lazy as _
 from rest_framework import serializers
 from rest_framework.fields import get_error_detail
 
-from base.models import Company
+from base.models import Company, JobPosition
 from horilla.horilla_middlewares import get_selected_company
 
-from .models import Grade, Group, JobLevel, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, PositionTitleMapping, Section
 from .services import (
     save_grade,
     save_group,
     save_job_level,
     save_job_title,
+    save_position_title_mapping,
     save_section,
 )
 
@@ -276,3 +277,87 @@ class GradeSerializer(OrganizationNodeSerializer):
             "modified_by",
         )
         read_only_fields = ("id", "created_at", "created_by", "modified_by")
+
+
+class PositionTitleMappingSerializer(serializers.ModelSerializer):
+    job_position = serializers.PrimaryKeyRelatedField(
+        queryset=JobPosition.objects.all()
+    )
+    job_position_name = serializers.CharField(
+        source="job_position.job_position", read_only=True
+    )
+    department_id = serializers.IntegerField(
+        source="job_position.department_id_id", read_only=True
+    )
+    department_name = serializers.CharField(
+        source="job_position.department_id.department", read_only=True
+    )
+    job_title = serializers.PrimaryKeyRelatedField(queryset=JobTitle.objects.all())
+    job_title_name = serializers.CharField(source="job_title.name", read_only=True)
+    group_id = serializers.IntegerField(
+        source="job_title.group_id_id", read_only=True
+    )
+    group_name = serializers.CharField(
+        source="job_title.group_id.name", read_only=True
+    )
+    section_id = serializers.IntegerField(
+        source="job_title.group_id.section_id_id", read_only=True
+    )
+    section_name = serializers.CharField(
+        source="job_title.group_id.section_id.name", read_only=True
+    )
+
+    class Meta:
+        model = PositionTitleMapping
+        fields = (
+            "id",
+            "job_position",
+            "job_position_name",
+            "department_id",
+            "department_name",
+            "job_title",
+            "job_title_name",
+            "group_id",
+            "group_name",
+            "section_id",
+            "section_name",
+            "mapped_at",
+            "mapped_by",
+        )
+        read_only_fields = ("id", "mapped_at", "mapped_by")
+
+    def validate(self, attrs):
+        title = attrs.get("job_title") or getattr(self.instance, "job_title", None)
+        scope = _request_company_scope(self.context["request"])
+        if title is not None and scope is not None:
+            title_companies = set(title.company_id.values_list("id", flat=True))
+            if not title_companies or not title_companies.issubset(scope):
+                raise serializers.ValidationError(
+                    {
+                        "job_title": _(
+                            "Job title company scope must be within the selected company."
+                        )
+                    }
+                )
+        return attrs
+
+    def create(self, validated_data):
+        mapping = PositionTitleMapping()
+        for field, value in validated_data.items():
+            setattr(mapping, field, value)
+        try:
+            return save_position_title_mapping(
+                mapping, actor=self.context["request"].user
+            )
+        except (DjangoValidationError, IntegrityError) as exc:
+            raise _service_error(exc) from exc
+
+    def update(self, instance, validated_data):
+        for field, value in validated_data.items():
+            setattr(instance, field, value)
+        try:
+            return save_position_title_mapping(
+                instance, actor=self.context["request"].user
+            )
+        except (DjangoValidationError, IntegrityError) as exc:
+            raise _service_error(exc) from exc

@@ -7,6 +7,7 @@ from .api_views import (
     GroupView,
     JobLevelView,
     JobTitleView,
+    PositionTitleMappingView,
     SectionView,
 )
 
@@ -48,5 +49,15 @@ urlpatterns = [
         "grades/<int:pk>/",
         GradeView.as_view(),
         name="api-organization-grade-detail",
+    ),
+    path(
+        "position-title-mappings/",
+        PositionTitleMappingView.as_view(),
+        name="api-organization-position-title-mapping-list",
+    ),
+    path(
+        "position-title-mappings/<int:pk>/",
+        PositionTitleMappingView.as_view(),
+        name="api-organization-position-title-mapping-detail",
     ),
 ]
