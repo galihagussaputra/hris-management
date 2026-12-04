@@ -193,3 +193,42 @@ urlpatterns += [
         name="organization-grade-archive",
     ),
 ]
+
+
+urlpatterns += [
+    path(
+        "settings/organization/position-title-mappings/",
+        views.position_title_mapping_settings,
+        name="organization-position-title-mapping-view",
+    ),
+    path(
+        "organization/position-title-mapping-list/",
+        cbv.PositionTitleMappingListView.as_view(),
+        name="organization-position-title-mapping-list",
+    ),
+    path(
+        "organization/position-title-mapping-nav/",
+        cbv.PositionTitleMappingNavView.as_view(),
+        name="organization-position-title-mapping-nav",
+    ),
+    path(
+        "organization/position-title-mapping-detail/<int:pk>/",
+        cbv.PositionTitleMappingDetailView.as_view(),
+        name="organization-position-title-mapping-detail",
+    ),
+    path(
+        "organization/position-title-mapping-create/",
+        cbv.PositionTitleMappingFormView.as_view(),
+        name="organization-position-title-mapping-create",
+    ),
+    path(
+        "organization/position-title-mapping-update/<int:pk>/",
+        cbv.PositionTitleMappingFormView.as_view(),
+        name="organization-position-title-mapping-update",
+    ),
+    path(
+        "organization/position-title-mapping-delete/<int:pk>/",
+        views.position_title_mapping_delete,
+        name="organization-position-title-mapping-delete",
+    ),
+]

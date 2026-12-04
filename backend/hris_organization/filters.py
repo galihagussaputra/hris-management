@@ -6,10 +6,10 @@ import django_filters
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
-from base.models import Department
+from base.models import Department, JobPosition
 from horilla.filters import HorillaFilterSet
 
-from .models import Grade, Group, JobLevel, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, PositionTitleMapping, Section
 
 STATUS_CHOICES = (
     ("", _("All")),
@@ -130,4 +130,35 @@ class GradeViewFilter(OrganizationNodeFilter):
             Q(name__icontains=value)
             | Q(code__icontains=value)
             | Q(description__icontains=value)
+        ).distinct()
+
+
+class PositionTitleMappingViewFilter(HorillaFilterSet):
+    search = django_filters.CharFilter(method="search_mapping")
+    department_id = django_filters.ModelChoiceFilter(
+        queryset=Department.objects.all(),
+        field_name="job_position__department_id",
+        label=_("Department"),
+    )
+    job_position = django_filters.ModelChoiceFilter(
+        queryset=JobPosition.objects.all(),
+        label=_("Job Position"),
+    )
+    job_title = django_filters.ModelChoiceFilter(
+        queryset=JobTitle.objects.all(),
+        label=_("Job Title"),
+    )
+
+    class Meta:
+        model = PositionTitleMapping
+        fields = ["job_position", "job_title"]
+
+    def search_mapping(self, queryset, name, value):
+        return queryset.filter(
+            Q(job_position__job_position__icontains=value)
+            | Q(job_title__name__icontains=value)
+            | Q(job_title__code__icontains=value)
+            | Q(job_title__group_id__name__icontains=value)
+            | Q(job_title__group_id__section_id__name__icontains=value)
+            | Q(job_title__group_id__section_id__department_id__department__icontains=value)
         ).distinct()

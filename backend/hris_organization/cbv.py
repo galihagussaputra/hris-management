@@ -11,6 +11,7 @@ from django.urls import reverse
 from django.utils.decorators import method_decorator
 from django.utils.translation import gettext_lazy as _
 
+from horilla.horilla_middlewares import get_selected_company
 from horilla_views.cbv_methods import (
     AddOrChangePermissionMixin,
     login_required,
@@ -28,6 +29,7 @@ from .filters import (
     GroupViewFilter,
     JobLevelViewFilter,
     JobTitleViewFilter,
+    PositionTitleMappingViewFilter,
     SectionViewFilter,
 )
 from .forms import (
@@ -35,9 +37,10 @@ from .forms import (
     GroupForm,
     JobLevelForm,
     JobTitleForm,
+    PositionTitleMappingForm,
     SectionForm,
 )
-from .models import Grade, Group, JobLevel, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, PositionTitleMapping, Section
 
 
 def _add_service_errors(form, exc: ValidationError):
@@ -52,6 +55,22 @@ def _add_service_errors(form, exc: ValidationError):
     else:
         for error in exc.messages:
             form.add_error(None, error)
+
+
+def _scoped_mappings(request):
+    """Company-scoped PositionTitleMapping queryset for the bridge screens."""
+    queryset = PositionTitleMapping.objects.all()
+    company = get_selected_company()
+    if not company:
+        return queryset if request.user.is_superuser else queryset.none()
+    if company == "all":
+        if request.user.is_superuser:
+            return queryset
+        allowed = getattr(request, "all_my_company_ids", None)
+        if allowed is None:
+            allowed = getattr(request, "allowed_company_ids", None)
+        return queryset.filter(job_title__company_id__in=allowed or [])
+    return queryset.filter(job_title__company_id=company)
 
 
 class OrganizationListView(HorillaListView):
@@ -71,8 +90,11 @@ class OrganizationListView(HorillaListView):
         # HorillaCompanyManager.all() hides archived rows via the request's
         # is_active parameter. Use its company-filtered queryset directly so
         # the explicit Status filter owns active/archived visibility while the
-        # tenant scope still comes from CompanyMiddleware.
-        if queryset is None and self.queryset is None:
+        # tenant scope still comes from CompanyMiddleware. Models without an
+        # is_active lifecycle (e.g. PositionTitleMapping) use the normal path.
+        model = queryset.model if queryset is not None else getattr(self, "model", None)
+        has_is_active = bool(model and any(f.name == "is_active" for f in model._meta.fields))
+        if has_is_active and queryset is None and self.queryset is None:
             queryset = self.model.objects.get_queryset()
         return super().get_queryset(
             queryset=queryset, filtered=filtered, *args, **kwargs
@@ -584,6 +606,128 @@ class GradeFormView(AddOrChangePermissionMixin, HorillaFormView):
             _("Grade updated.")
             if is_update
             else _("Grade has been created successfully!")
+        )
+        messages.success(self.request, message)
+        return self.HttpResponse()
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_positiontitlemapping"),
+    name="dispatch",
+)
+class PositionTitleMappingListView(OrganizationListView):
+    model = PositionTitleMapping
+    filter_class = PositionTitleMappingViewFilter
+    columns = [
+        (_("Job Position"), "job_position"),
+        (_("Department"), "department_name"),
+        (_("Job Title"), "job_title"),
+        (_("Group"), "job_title__group_id"),
+        (_("Section"), "job_title__group_id__section_id"),
+        (_("Company"), "company_names"),
+    ]
+    sortby_mapping = [
+        (_("Job Position"), "job_position__job_position"),
+        (_("Job Title"), "job_title__name"),
+        (_("Mapped At"), "mapped_at"),
+    ]
+
+    def get_queryset(self, queryset=None, filtered=False, *args, **kwargs):
+        if queryset is None and self.queryset is None:
+            queryset = _scoped_mappings(self.request)
+        return super().get_queryset(
+            queryset=queryset, filtered=filtered, *args, **kwargs
+        )
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-position-title-mapping-list")
+        if self.request.user.has_perm("hris_organization.change_positiontitlemapping"):
+            self.action_method = "actions"
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_positiontitlemapping"),
+    name="dispatch",
+)
+class PositionTitleMappingNavView(HorillaNavView):
+    nav_title = _("Position Title Mappings")
+    filter_instance = PositionTitleMappingViewFilter()
+    filter_body_template = "hris_organization/position_title_mapping_filter.html"
+    template_name = "generic/inline_nav.html"
+    search_swap_target = "#listContainer"
+
+    def __init__(self, **kwargs: Any) -> None:
+        super().__init__(**kwargs)
+        self.search_url = reverse("organization-position-title-mapping-list")
+        if self.request.user.has_perm("hris_organization.add_positiontitlemapping"):
+            self.create_attrs = f"""
+                onclick="event.stopPropagation();"
+                hx-get="{reverse('organization-position-title-mapping-create')}"
+                hx-target="#genericModalBody"
+                data-toggle="oh-modal-toggle"
+                data-target="#genericModal"
+            """
+
+
+@method_decorator(login_required, name="dispatch")
+@method_decorator(
+    permission_required(perm="hris_organization.view_positiontitlemapping"),
+    name="dispatch",
+)
+class PositionTitleMappingDetailView(HorillaDetailedView):
+    model = PositionTitleMapping
+    title = _("Position Title Mapping Details")
+
+    def get_queryset(self):
+        return _scoped_mappings(self.request)
+    header = {}
+    body = [
+        (_("Job Position"), "job_position"),
+        (_("Department"), "department_name"),
+        (_("Job Title"), "job_title"),
+        (_("Group"), "job_title__group_id"),
+        (_("Section"), "job_title__group_id__section_id"),
+        (_("Company"), "company_names"),
+        (_("Mapped At"), "mapped_at"),
+        (_("Mapped By"), "mapped_by"),
+    ]
+    action_method = "detail_view_actions"
+
+
+@method_decorator(login_required, name="dispatch")
+class PositionTitleMappingFormView(AddOrChangePermissionMixin, HorillaFormView):
+    add_perm = "hris_organization.add_positiontitlemapping"
+    change_perm = "hris_organization.change_positiontitlemapping"
+    model = PositionTitleMapping
+    form_class = PositionTitleMappingForm
+    new_display_title = _("Create Position Title Mapping")
+
+    def get_queryset(self):
+        pk = self.kwargs.get("pk")
+        if not pk:
+            return None
+        return _scoped_mappings(self.request).filter(pk=pk).first()
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        if self.form.instance.pk:
+            self.form_class.verbose_name = _("Update Position Title Mapping")
+        return context
+
+    def form_valid(self, form: PositionTitleMappingForm) -> HttpResponse:
+        is_update = bool(form.instance.pk)
+        try:
+            form.save()
+        except ValidationError as exc:
+            _add_service_errors(form, exc)
+            return self.form_invalid(form)
+        message = (
+            _("Position title mapping updated.")
+            if is_update
+            else _("Position title mapping has been created successfully!")
         )
         messages.success(self.request, message)
         return self.HttpResponse()

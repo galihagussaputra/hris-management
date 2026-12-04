@@ -6,15 +6,16 @@ from django import forms
 from django.utils.translation import gettext_lazy as _
 
 from base.methods import reload_queryset
-from base.models import Company, Department
+from base.models import Company, Department, JobPosition
 from horilla.horilla_middlewares import _thread_locals
 
-from .models import Grade, Group, JobLevel, JobTitle, Section
+from .models import Grade, Group, JobLevel, JobTitle, PositionTitleMapping, Section
 from .services import (
     save_grade,
     save_group,
     save_job_level,
     save_job_title,
+    save_position_title_mapping,
     save_section,
 )
 
@@ -382,3 +383,48 @@ class GradeForm(forms.ModelForm):
         instance = super().save(commit=False)
         company_ids = [company.pk for company in self.cleaned_data["company_id"]]
         return save_grade(instance, company_ids=company_ids, actor=_current_actor())
+
+
+class PositionTitleMappingForm(forms.ModelForm):
+    """Create/update the compatibility bridge through the Phase 3A service."""
+
+    job_position = forms.ModelChoiceField(
+        queryset=JobPosition.objects.none(),
+        required=True,
+        label=_("Job Position"),
+        widget=forms.Select(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+    job_title = forms.ModelChoiceField(
+        queryset=JobTitle.objects.none(),
+        required=True,
+        label=_("Job Title"),
+        widget=forms.Select(
+            attrs={"class": "oh-select oh-select2 w-100", "style": "height:45px;"}
+        ),
+    )
+
+    cols = {
+        "job_position": 6,
+        "job_title": 6,
+    }
+
+    class Meta:
+        model = PositionTitleMapping
+        fields = ("job_position", "job_title")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        reload_queryset(self.fields)
+        if self.instance.pk:
+            self.fields["job_position"].initial = self.instance.job_position
+            self.fields["job_title"].initial = self.instance.job_title
+
+    def save(self, commit=True):
+        if not commit:
+            return super().save(commit=False)
+        instance = super().save(commit=False)
+        return save_position_title_mapping(
+            instance, actor=_current_actor()
+        )

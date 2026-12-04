@@ -1,0 +1,31 @@
+{% load i18n %}
+{% if perms.hris_organization.change_positiontitlemapping or perms.hris_organization.delete_positiontitlemapping %}
+    <div class="flex items-center justify-center gap-1" onclick="event.stopPropagation()">
+        {% if perms.hris_organization.change_positiontitlemapping %}
+            <a
+                href="#"
+                hx-get="{{ instance.get_update_url }}"
+                hx-target="#genericModalBody"
+                data-target="#genericModal"
+                data-toggle="oh-modal-toggle"
+                class="oh-btn oh-btn--light-bkg oh-btn--sq-sm"
+                title="{% trans 'Edit' %}"
+            >
+                <ion-icon name="create-outline"></ion-icon>
+            </a>
+        {% endif %}
+        {% if perms.hris_organization.delete_positiontitlemapping %}
+            <a
+                href="#"
+                hx-get="{{ instance.get_delete_url }}"
+                hx-swap="none"
+                hx-confirm="{% trans 'Do you want to remove this position title mapping?' %}"
+                hx-on::after-request="if (event.detail.successful) { $('#reloadMessagesButton').click(); $('.reload-record').click(); }"
+                class="oh-btn oh-btn--danger oh-btn--sq-sm"
+                title="{% trans 'Remove' %}"
+            >
+                <ion-icon name="trash-outline"></ion-icon>
+            </a>
+        {% endif %}
+    </div>
+{% endif %}

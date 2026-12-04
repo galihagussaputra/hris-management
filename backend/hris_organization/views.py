@@ -8,7 +8,16 @@ from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 
-from .models import Grade, Group, JobLevel, JobTitle, Section
+from horilla.horilla_middlewares import get_selected_company
+
+from .models import (
+    Grade,
+    Group,
+    JobLevel,
+    JobTitle,
+    PositionTitleMapping,
+    Section,
+)
 
 
 @login_required
@@ -39,6 +48,14 @@ def job_level_settings(request):
 @permission_required("hris_organization.view_grade", raise_exception=True)
 def grade_settings(request):
     return render(request, "hris_organization/grade.html")
+
+
+@login_required
+@permission_required(
+    "hris_organization.view_positiontitlemapping", raise_exception=True
+)
+def position_title_mapping_settings(request):
+    return render(request, "hris_organization/position_title_mapping.html")
 
 
 def _toggle_active(request, model, pk, label):
@@ -78,3 +95,29 @@ def job_level_archive(request, pk):
 @permission_required("hris_organization.change_grade", raise_exception=True)
 def grade_archive(request, pk):
     return _toggle_active(request, Grade, pk, _("Grade"))
+
+
+def _mapping_queryset(request):
+    queryset = PositionTitleMapping.objects.all()
+    company = get_selected_company()
+    if not company:
+        return queryset if request.user.is_superuser else queryset.none()
+    if company == "all":
+        if request.user.is_superuser:
+            return queryset
+        allowed = getattr(request, "all_my_company_ids", None)
+        if allowed is None:
+            allowed = getattr(request, "allowed_company_ids", None)
+        return queryset.filter(job_title__company_id__in=allowed or [])
+    return queryset.filter(job_title__company_id=company)
+
+
+@login_required
+@permission_required(
+    "hris_organization.delete_positiontitlemapping", raise_exception=True
+)
+def position_title_mapping_delete(request, pk):
+    mapping = get_object_or_404(_mapping_queryset(request), pk=pk)
+    mapping.delete()
+    messages.success(request, _("Position title mapping removed."))
+    return HttpResponse()

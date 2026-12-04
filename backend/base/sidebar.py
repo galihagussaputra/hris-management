@@ -137,6 +137,14 @@ def job_position_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("base.view_jobposition")
 
 
+def position_title_mapping_accessibility(
+    request, submenu, user_perms, *args, **kwargs
+):
+    return request.user.has_perm(
+        "hris_organization.view_positiontitlemapping"
+    )
+
+
 def job_role_accessibility(request, submenu, user_perms, *args, **kwargs):
     return request.user.has_perm("base.view_jobrole")
 
@@ -492,6 +500,21 @@ class BaseSettings:
                 {
                     "text": _("Job Position"),
                     "description": _("Name of the job position"),
+                },
+            ],
+        },
+        {
+            "label": _("Position Title Mappings"),
+            "url": reverse_lazy("organization-position-title-mapping-view"),
+            "accessibility": position_title_mapping_accessibility,
+            "search_entries": [
+                {
+                    "text": _("Job Position"),
+                    "description": _("Position mapped to a job title"),
+                },
+                {
+                    "text": _("Job Title"),
+                    "description": _("First-party job title for the position"),
                 },
             ],
         },

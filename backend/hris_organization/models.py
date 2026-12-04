@@ -507,3 +507,40 @@ class PositionTitleMapping(models.Model):
 
     def __str__(self):
         return f"{self.job_position} -> {self.job_title}"
+
+    def company_names(self):
+        """Effective company scope inherited from the mapped JobTitle."""
+        return ", ".join(self.job_title.company_id.values_list("company", flat=True))
+
+    def department_name(self):
+        return self.job_position.department_id.department
+
+    def get_update_url(self):
+        return reverse_lazy(
+            "organization-position-title-mapping-update", kwargs={"pk": self.pk}
+        )
+
+    def get_delete_url(self):
+        return reverse_lazy(
+            "organization-position-title-mapping-delete", kwargs={"pk": self.pk}
+        )
+
+    def get_delete_instance(self):
+        return self.pk
+
+    def detail_view(self):
+        return reverse(
+            "organization-position-title-mapping-detail", kwargs={"pk": self.pk}
+        )
+
+    def actions(self):
+        return render_template(
+            path="hris_organization/position_title_mapping_actions.html",
+            context={"instance": self},
+        )
+
+    def detail_view_actions(self):
+        return render_template(
+            path="hris_organization/position_title_mapping_detail_actions.html",
+            context={"instance": self},
+        )
