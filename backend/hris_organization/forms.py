@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from django import forms
+from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
 from base.methods import reload_queryset
@@ -26,6 +27,17 @@ def _current_actor():
     if user is not None and getattr(user, "is_authenticated", False):
         return user
     return None
+
+
+def _selectable_parents(model, current_id=None):
+    """Active parents for new rows, plus the current parent when editing.
+
+    ``current_id`` keeps an existing inactive relationship visible so a
+    historical record can still be edited without silently re-pointing it.
+    """
+    if current_id:
+        return model.objects.filter(Q(is_active=True) | Q(pk=current_id))
+    return model.objects.filter(is_active=True)
 
 
 class SectionForm(forms.ModelForm):
@@ -160,6 +172,12 @@ class GroupForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         reload_queryset(self.fields)
+        current_section_id = (
+            self.instance.section_id_id if self.instance.pk else None
+        )
+        self.fields["section_id"].queryset = _selectable_parents(
+            Section, current_section_id
+        )
         if self.instance.pk:
             self.fields["company_id"].initial = self.instance.company_id.all()
             if self.instance.section_id_id:
@@ -240,6 +258,10 @@ class JobTitleForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         reload_queryset(self.fields)
+        current_group_id = self.instance.group_id_id if self.instance.pk else None
+        self.fields["group_id"].queryset = _selectable_parents(
+            Group, current_group_id
+        )
         if self.instance.pk:
             self.fields["company_id"].initial = self.instance.company_id.all()
             if self.instance.group_id_id:
@@ -417,6 +439,12 @@ class PositionTitleMappingForm(forms.ModelForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         reload_queryset(self.fields)
+        current_title_id = (
+            self.instance.job_title_id if self.instance.pk else None
+        )
+        self.fields["job_title"].queryset = _selectable_parents(
+            JobTitle, current_title_id
+        )
         if self.instance.pk:
             self.fields["job_position"].initial = self.instance.job_position
             self.fields["job_title"].initial = self.instance.job_title

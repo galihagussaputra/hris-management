@@ -11,6 +11,28 @@ def _company_ids(manager):
     return set(manager.values_list("id", flat=True))
 
 
+def _persisted_fk_id(instance, field_name):
+    """Return the persisted FK id for an existing row, or ``None`` for a new row."""
+    if instance._state.adding or not instance.pk:
+        return None
+    return (
+        instance.__class__._base_manager.filter(pk=instance.pk)
+        .values_list(field_name, flat=True)
+        .first()
+    )
+
+
+def _persisted_mapping_ids(mapping):
+    """Return the persisted ``(job_position_id, job_title_id)`` pair, if any."""
+    if mapping._state.adding or not mapping.pk:
+        return None
+    return (
+        mapping.__class__._base_manager.filter(pk=mapping.pk)
+        .values_list("job_position", "job_title")
+        .first()
+    )
+
+
 def _validate_company_subset(child_ids, parent_ids, *, child_label, parent_label):
     if not child_ids:
         raise ValidationError({"company_id": _("At least one company scope is required.")})
@@ -61,7 +83,21 @@ def save_group(group, *, company_ids, actor=None):
     if not group.section_id_id:
         raise ValidationError({"section_id": _("Section is required.")})
 
-    Section._base_manager.select_for_update().filter(pk=group.section_id_id).first()
+    section = (
+        Section._base_manager.select_for_update()
+        .filter(pk=group.section_id_id)
+        .first()
+    )
+    if section is not None and not section.is_active:
+        persisted_parent_id = _persisted_fk_id(group, "section_id")
+        if group._state.adding:
+            raise ValidationError(
+                {"section_id": _("Cannot create a group under an inactive section.")}
+            )
+        if persisted_parent_id != section.pk:
+            raise ValidationError(
+                {"section_id": _("Cannot move a group to an inactive section.")}
+            )
     group.full_clean()
 
     section_company_ids = _company_ids(group.section_id.company_id)
@@ -84,7 +120,25 @@ def save_job_title(job_title, *, company_ids, actor=None):
     if not job_title.group_id_id:
         raise ValidationError({"group_id": _("Group is required.")})
 
-    Group._base_manager.select_for_update().filter(pk=job_title.group_id_id).first()
+    group = (
+        Group._base_manager.select_for_update()
+        .filter(pk=job_title.group_id_id)
+        .first()
+    )
+    if group is not None and not group.is_active:
+        persisted_parent_id = _persisted_fk_id(job_title, "group_id")
+        if job_title._state.adding:
+            raise ValidationError(
+                {
+                    "group_id": _(
+                        "Cannot create a job title under an inactive group."
+                    )
+                }
+            )
+        if persisted_parent_id != group.pk:
+            raise ValidationError(
+                {"group_id": _("Cannot move a job title to an inactive group.")}
+            )
     job_title.full_clean()
 
     group_company_ids = _company_ids(job_title.group_id.company_id)
@@ -155,6 +209,8 @@ def save_grade(grade, *, company_ids, actor=None):
 def save_position_title_mapping(mapping, *, actor=None):
     from base.models import JobPosition
 
+    from .models import JobTitle
+
     if not mapping.job_position_id or not mapping.job_title_id:
         raise ValidationError(
             {"job_position": _("Both a Position and a JobTitle are required.")}
@@ -163,6 +219,32 @@ def save_position_title_mapping(mapping, *, actor=None):
     JobPosition._base_manager.select_for_update().filter(
         pk=mapping.job_position_id
     ).first()
+    job_title = (
+        JobTitle._base_manager.select_for_update()
+        .filter(pk=mapping.job_title_id)
+        .first()
+    )
+    if job_title is not None and not job_title.is_active:
+        persisted_ids = _persisted_mapping_ids(mapping)
+        requested_ids = (mapping.job_position_id, mapping.job_title_id)
+        if mapping._state.adding:
+            raise ValidationError(
+                {
+                    "job_title": _(
+                        "Cannot create a mapping to an inactive job title."
+                    )
+                }
+            )
+        if persisted_ids != requested_ids:
+            raise ValidationError(
+                {
+                    "job_title": _(
+                        "Cannot change a position title mapping to an inactive "
+                        "job title."
+                    )
+                }
+            )
+
     mapping.full_clean()
 
     job_position = mapping.job_position
