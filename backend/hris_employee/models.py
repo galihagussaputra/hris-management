@@ -12,6 +12,8 @@ from django.core.exceptions import ValidationError
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 
+from base.horilla_company_manager import HorillaCompanyManager
+
 IDENTIFIER_PREFIX = "EMP-"
 
 
@@ -29,6 +31,8 @@ def build_employee_code(employee_pk: int) -> str:
 
 
 class EmployeeIdentity(models.Model):
+
+    objects = HorillaCompanyManager("employee__employee_work_info__company_id")
     """Immutable, unique business identifier for an upstream Employee.
 
     ``employee_code`` is generated once and cannot be changed afterwards. The
@@ -114,3 +118,250 @@ class EmployeeIdentity(models.Model):
                     {"employee": _("The linked employee cannot be changed.")}
                 )
         super().save(*args, **kwargs)
+
+
+# ---------------------------------------------------------------------------
+# Feature F — lifecycle
+# ---------------------------------------------------------------------------
+
+LIFECYCLE_STATUS_CHOICES = (
+    ("draft", _("Draft")),
+    ("active", _("Active")),
+    ("probation", _("Probation")),
+    ("on_leave", _("On Leave")),
+    ("notice", _("Notice Period")),
+    ("resigned", _("Resigned")),
+    ("terminated", _("Terminated")),
+)
+
+LOGIN_CAPABLE_STATUSES = ("active", "probation", "on_leave", "notice")
+
+
+class EmployeeLifecycleStatus(models.Model):
+
+    objects = HorillaCompanyManager("employee__employee_work_info__company_id")
+    """Effective-dated employment status history for one employee."""
+
+    employee = models.ForeignKey(
+        "employee.Employee",
+        on_delete=models.PROTECT,
+        related_name="hris_lifecycle_statuses",
+        verbose_name=_("Employee"),
+    )
+    status = models.CharField(
+        max_length=20, choices=LIFECYCLE_STATUS_CHOICES, verbose_name=_("Status")
+    )
+    effective_from = models.DateField(verbose_name=_("Effective From"))
+    effective_to = models.DateField(
+        null=True, blank=True, verbose_name=_("Effective To")
+    )
+    reason = models.TextField(blank=True, verbose_name=_("Reason"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="hris_created_lifecycle_statuses",
+        verbose_name=_("Created By"),
+    )
+
+    class Meta:
+        verbose_name = _("Employee Lifecycle Status")
+        verbose_name_plural = _("Employee Lifecycle Statuses")
+        ordering = ["employee_id", "-effective_from", "-id"]
+        indexes = [models.Index(fields=["employee", "effective_from"])]
+
+    def __str__(self) -> str:
+        return f"{self.employee_id}: {self.get_status_display()} from {self.effective_from}"
+
+
+# ---------------------------------------------------------------------------
+# Feature D — organizational assignment
+# ---------------------------------------------------------------------------
+
+
+class EmployeeOrgAssignment(models.Model):
+
+    objects = HorillaCompanyManager("employee__employee_work_info__company_id")
+    """Effective-dated organizational assignment history."""
+
+    employee = models.ForeignKey(
+        "employee.Employee",
+        on_delete=models.PROTECT,
+        related_name="hris_org_assignments",
+        verbose_name=_("Employee"),
+    )
+    section = models.ForeignKey(
+        "hris_organization.Section",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="employee_assignments",
+        verbose_name=_("Section"),
+    )
+    group = models.ForeignKey(
+        "hris_organization.Group",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="employee_assignments",
+        verbose_name=_("Group"),
+    )
+    job_title = models.ForeignKey(
+        "hris_organization.JobTitle",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="employee_assignments",
+        verbose_name=_("Job Title"),
+    )
+    job_level = models.ForeignKey(
+        "hris_organization.JobLevel",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="employee_assignments",
+        verbose_name=_("Job Level"),
+    )
+    grade = models.ForeignKey(
+        "hris_organization.Grade",
+        on_delete=models.PROTECT,
+        null=True,
+        blank=True,
+        related_name="employee_assignments",
+        verbose_name=_("Grade"),
+    )
+    effective_from = models.DateField(verbose_name=_("Effective From"))
+    effective_to = models.DateField(
+        null=True, blank=True, verbose_name=_("Effective To")
+    )
+    note = models.TextField(blank=True, verbose_name=_("Note"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="hris_created_org_assignments",
+        verbose_name=_("Created By"),
+    )
+
+    class Meta:
+        verbose_name = _("Employee Organizational Assignment")
+        verbose_name_plural = _("Employee Organizational Assignments")
+        ordering = ["employee_id", "-effective_from", "-id"]
+        indexes = [models.Index(fields=["employee", "effective_from"])]
+
+    def __str__(self) -> str:
+        return f"{self.employee_id} from {self.effective_from}"
+
+
+# ---------------------------------------------------------------------------
+# Feature E — reporting relationship
+# ---------------------------------------------------------------------------
+
+
+class EmployeeReportingAssignment(models.Model):
+
+    objects = HorillaCompanyManager("employee__employee_work_info__company_id")
+    """Effective-dated reporting manager history."""
+
+    employee = models.ForeignKey(
+        "employee.Employee",
+        on_delete=models.PROTECT,
+        related_name="hris_reporting_assignments",
+        verbose_name=_("Employee"),
+    )
+    manager = models.ForeignKey(
+        "employee.Employee",
+        on_delete=models.PROTECT,
+        related_name="hris_reporting_as_manager",
+        verbose_name=_("Reporting Manager"),
+    )
+    effective_from = models.DateField(verbose_name=_("Effective From"))
+    effective_to = models.DateField(
+        null=True, blank=True, verbose_name=_("Effective To")
+    )
+    note = models.TextField(blank=True, verbose_name=_("Note"))
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="hris_created_reporting_assignments",
+        verbose_name=_("Created By"),
+    )
+
+    class Meta:
+        verbose_name = _("Employee Reporting Assignment")
+        verbose_name_plural = _("Employee Reporting Assignments")
+        ordering = ["employee_id", "-effective_from", "-id"]
+        indexes = [models.Index(fields=["employee", "effective_from"])]
+
+    def __str__(self) -> str:
+        return f"{self.employee_id} -> {self.manager_id}"
+
+
+# ---------------------------------------------------------------------------
+# Feature G — document metadata
+# ---------------------------------------------------------------------------
+
+DOCUMENT_SENSITIVITY_CHOICES = (
+    ("internal", _("Internal")),
+    ("confidential", _("Confidential")),
+    ("restricted", _("Restricted")),
+)
+
+
+class EmployeeDocumentMetadata(models.Model):
+
+    objects = HorillaCompanyManager("employee__employee_work_info__company_id")
+    """Sensitivity and integrity metadata attached to an upstream Document."""
+
+    document = models.OneToOneField(
+        "horilla_documents.Document",
+        on_delete=models.PROTECT,
+        related_name="hris_metadata",
+        verbose_name=_("Document"),
+    )
+    employee = models.ForeignKey(
+        "employee.Employee",
+        on_delete=models.PROTECT,
+        related_name="hris_document_metadata",
+        verbose_name=_("Employee"),
+    )
+    category = models.CharField(max_length=50, blank=True, verbose_name=_("Category"))
+    sensitivity = models.CharField(
+        max_length=20,
+        choices=DOCUMENT_SENSITIVITY_CHOICES,
+        default="internal",
+        verbose_name=_("Sensitivity"),
+    )
+    checksum = models.CharField(max_length=64, blank=True, verbose_name=_("Checksum"))
+    file_size = models.PositiveBigIntegerField(default=0, verbose_name=_("File Size"))
+    content_type = models.CharField(
+        max_length=100, blank=True, verbose_name=_("Content Type")
+    )
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name=_("Created At"))
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        editable=False,
+        related_name="hris_created_document_metadata",
+        verbose_name=_("Created By"),
+    )
+
+    class Meta:
+        verbose_name = _("Employee Document Metadata")
+        verbose_name_plural = _("Employee Document Metadata")
+        ordering = ["-created_at"]
+
+    def __str__(self) -> str:
+        return f"{self.document_id}: {self.sensitivity}"

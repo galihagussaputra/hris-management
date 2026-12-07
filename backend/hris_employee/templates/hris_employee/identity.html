@@ -1,0 +1,12 @@
+{% extends "settings.html" %}
+{% load i18n %}
+{% block settings %}
+    {% load static %}
+    {% include "generic/components.html" %}
+    <div class="oh-inner-sidebar-content">
+        {% if perms.hris_employee.view_employeeidentity %}
+            <div hx-get="{% url 'hris-employee-identity-nav' %}" hx-trigger="load"></div>
+            <div class="oh-wrapper" id="listContainer"></div>
+        {% endif %}
+    </div>
+{% endblock settings %}

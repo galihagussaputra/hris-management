@@ -44,3 +44,20 @@ def can_edit_employee(user, employee, permission: str) -> bool:
     if employee.pk == actor.pk:
         return True
     return employee.get_reporting_manager() == actor
+
+
+RESTRICTED_SENSITIVITIES = ("confidential", "restricted")
+
+
+def can_view_document(user, metadata, permission: str) -> bool:
+    """Allow owners/HR, but require an explicit grant for sensitive files."""
+    if not can_view_employee(user, metadata.employee, permission):
+        return False
+    if metadata.sensitivity not in RESTRICTED_SENSITIVITIES:
+        return True
+    if user.is_superuser or user.has_perm(permission):
+        return True
+    if user.has_perm("employee.view_employee"):
+        return True
+    actor = get_request_employee(user)
+    return actor is not None and metadata.employee_id == actor.pk

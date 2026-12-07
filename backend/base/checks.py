@@ -54,6 +54,11 @@ EXEMPT = {
     "employee.HistoricalEmployeeWorkInformation": "simple_history shadow table.",
     "pms.HistoricalKeyResult": "simple_history shadow table.",
     "pms.HistoricalObjective": "simple_history shadow table.",
+    "hris_employee.EmployeeIdentity": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
+    "hris_employee.EmployeeLifecycleStatus": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
+    "hris_employee.EmployeeOrgAssignment": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
+    "hris_employee.EmployeeReportingAssignment": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
+    "hris_employee.EmployeeDocumentMetadata": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
 }
 
 

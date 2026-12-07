@@ -25,6 +25,7 @@ class HrisEmployeeConfig(AppConfig):
             if route not in urlpatterns:
                 urlpatterns.append(route)
 
-        # Importing registers the post_save identity signal. Kept inside
-        # ready() so app loading does not import models too early.
+        # Importing registers the post_save identity signal and settings menu.
+        # Kept inside ready() so app loading does not import models too early.
         from . import signals  # noqa: F401
+        from . import sidebar  # noqa: F401
