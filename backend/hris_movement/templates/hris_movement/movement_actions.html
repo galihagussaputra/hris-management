@@ -1,0 +1,64 @@
+{% load i18n %}
+<div class="flex items-center justify-center gap-1" onclick="event.stopPropagation()">
+    {% if instance.status == "draft" %}
+        {% if perms.hris_movement.change_employeemovement %}
+            <a
+                href="#"
+                hx-get="{% url 'hris-movement-edit' instance.pk %}"
+                hx-target="#genericModalBody"
+                data-toggle="oh-modal-toggle"
+                data-target="#genericModal"
+                class="oh-btn oh-btn--light-bkg oh-btn--sq-sm"
+                title="{% trans 'Edit' %}"
+            >
+                <ion-icon name="create-outline"></ion-icon>
+            </a>
+            <form method="post" action="{% url 'hris-movement-submit' instance.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="oh-btn oh-btn--secondary oh-btn--sq-sm" title="{% trans 'Submit for approval' %}">
+                    <ion-icon name="send-outline"></ion-icon>
+                </button>
+            </form>
+        {% endif %}
+        {% if perms.hris_movement.change_employeemovement %}
+            <form method="post" action="{% url 'hris-movement-cancel' instance.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="oh-btn oh-btn--danger oh-btn--sq-sm" title="{% trans 'Cancel' %}">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </form>
+        {% endif %}
+    {% elif instance.status == "pending_approval" %}
+        {% if perms.hris_movement.approve_employeemovement or perms.hris_movement.change_employeemovement %}
+            <form method="post" action="{% url 'hris-movement-approve' instance.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="oh-btn oh-btn--success oh-btn--sq-sm" title="{% trans 'Approve' %}">
+                    <ion-icon name="checkmark-outline"></ion-icon>
+                </button>
+            </form>
+            <form method="post" action="{% url 'hris-movement-reject' instance.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="oh-btn oh-btn--danger oh-btn--sq-sm" title="{% trans 'Reject' %}">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </form>
+        {% endif %}
+    {% elif instance.status == "pending_activation" or instance.status == "approved" or instance.status == "failed" %}
+        {% if perms.hris_movement.change_employeemovement %}
+            {% if instance.is_due %}
+                <form method="post" action="{% url 'hris-movement-apply' instance.pk %}">
+                    {% csrf_token %}
+                    <button type="submit" class="oh-btn oh-btn--secondary oh-btn--sq-sm" title="{% trans 'Apply now' %}">
+                        <ion-icon name="play-outline"></ion-icon>
+                    </button>
+                </form>
+            {% endif %}
+            <form method="post" action="{% url 'hris-movement-cancel' instance.pk %}">
+                {% csrf_token %}
+                <button type="submit" class="oh-btn oh-btn--danger oh-btn--sq-sm" title="{% trans 'Cancel' %}">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </form>
+        {% endif %}
+    {% endif %}
+</div>

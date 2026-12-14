@@ -1,0 +1,13 @@
+{% load i18n %}
+<div class="oh-modal__dialog-header">
+  <h2 class="oh-modal__dialog-title">{% if instance %}{% trans "Edit Movement" %}{% else %}{% trans "Create Movement" %}{% endif %}</h2>
+</div>
+<div class="oh-modal__dialog-body">
+  <form method="post" hx-post="{% if instance %}{% url 'hris-movement-edit' instance.pk %}{% else %}{% url 'hris-movement-create' %}{% endif %}" hx-target="#genericModalBody">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <div class="oh-modal__dialog-footer">
+      <button type="submit" class="oh-btn oh-btn--secondary">{% trans "Save" %}</button>
+    </div>
+  </form>
+</div>

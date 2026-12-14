@@ -59,6 +59,8 @@ EXEMPT = {
     "hris_employee.EmployeeOrgAssignment": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
     "hris_employee.EmployeeReportingAssignment": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
     "hris_employee.EmployeeDocumentMetadata": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
+    "hris_movement.EmployeeMovement": "Scoped through employee work info via HorillaCompanyManager; explicit company_id not on row.",
+    "hris_movement.EmployeeMovementApproval": "Scoped through movement->employee work info; approval row has no company_id.",
 }
 
 

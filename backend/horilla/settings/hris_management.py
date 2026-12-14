@@ -17,7 +17,8 @@ from .base import BASE_DIR, INSTALLED_APPS, LANGUAGES, LOCALE_PATHS, TEMPLATES
 _HRIS_BRANDING_APP = "hris_branding.apps.HrisBrandingConfig"
 _HRIS_ORGANIZATION_APP = "hris_organization.apps.HrisOrganizationConfig"
 _HRIS_EMPLOYEE_APP = "hris_employee.apps.HrisEmployeeConfig"
-for _app in (_HRIS_BRANDING_APP, _HRIS_ORGANIZATION_APP, _HRIS_EMPLOYEE_APP):
+_HRIS_MOVEMENT_APP = "hris_movement.apps.HrisMovementConfig"
+for _app in (_HRIS_BRANDING_APP, _HRIS_ORGANIZATION_APP, _HRIS_EMPLOYEE_APP, _HRIS_MOVEMENT_APP):
     if _app not in INSTALLED_APPS:
         INSTALLED_APPS.append(_app)
 
