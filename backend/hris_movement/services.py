@@ -47,6 +47,28 @@ OPEN_STATUSES = {
     STATUS_PENDING_ACTIVATION,
 }
 
+# Decision A: one effective movement per employee per calendar date.
+# Rejected/cancelled requests do not block replacement; all other statuses do,
+# including failed (unresolved, but retry/cancel remains possible on that row).
+DATE_BLOCKING_STATUSES = {
+    STATUS_DRAFT,
+    STATUS_SUBMITTED,
+    STATUS_PENDING_APPROVAL,
+    STATUS_APPROVED,
+    STATUS_PENDING_ACTIVATION,
+    STATUS_APPLIED,
+    STATUS_FAILED,
+}
+
+SAME_DATE_MOVEMENT_ERROR = _(
+    "Only one employee movement is allowed per effective date. "
+    "Combine all changes for the same effective date into one movement request."
+)
+
+# Decision B: lifecycle eligibility as of movement effective date.
+MOVEMENT_ALLOWED_LIFECYCLE_STATUSES = {"probation", "active", "on_leave"}
+MOVEMENT_BLOCKED_LIFECYCLE_STATUSES = {"draft", "resigned", "terminated"}
+
 
 def _user_is_admin(actor) -> bool:
     return bool(actor and (getattr(actor, "is_superuser", False) or actor.has_perm("hris_movement.change_employeemovement") or actor.has_perm("hris_movement.add_employeemovement")))
@@ -191,19 +213,80 @@ def _validate_target_company(movement: EmployeeMovement):
         raise ValidationError(errors)
 
 
-def _validate_no_conflicting_open_request(movement: EmployeeMovement):
+def _validate_no_conflicting_open_request(movement: EmployeeMovement, *, lock=False):
     qs = EmployeeMovement.objects.filter(
         employee=movement.employee,
         effective_date=movement.effective_date,
-        status__in=OPEN_STATUSES,
+        status__in=DATE_BLOCKING_STATUSES,
     )
     if movement.pk:
         qs = qs.exclude(pk=movement.pk)
-    if qs.exists():
-        raise ValidationError({"effective_date": _("A conflicting open movement already exists for this employee and effective date.")})
+    if lock:
+        qs = qs.select_for_update()
+    conflict = qs.first()
+    if conflict is not None:
+        if conflict.status == STATUS_FAILED:
+            raise ValidationError(
+                {
+                    "effective_date": _(
+                        "Only one employee movement is allowed per effective date. "
+                        "A failed movement already exists for this employee and date; "
+                        "retry or cancel that movement before creating a replacement."
+                    )
+                }
+            )
+        raise ValidationError({"effective_date": SAME_DATE_MOVEMENT_ERROR})
 
 
-def validate_movement(movement: EmployeeMovement, *, for_submit=False):
+def _validate_lifecycle_eligibility(movement: EmployeeMovement):
+    """Enforce approved lifecycle eligibility as of the movement effective date.
+
+    Uses Phase 3C EmployeeLifecycleStatus (effective-dated) as the source of
+    truth. Missing/ambiguous/unsupported states fail safely.
+    """
+    if not movement.employee_id or not movement.effective_date:
+        return
+    lifecycle = current_lifecycle(movement.employee, on_date=movement.effective_date)
+    if lifecycle is None:
+        raise ValidationError(
+            {
+                "employee": _(
+                    "Employee lifecycle status is missing for the movement effective date; "
+                    "movement cannot proceed."
+                )
+            }
+        )
+    status = lifecycle.status
+    if status in MOVEMENT_ALLOWED_LIFECYCLE_STATUSES:
+        return
+    if status in MOVEMENT_BLOCKED_LIFECYCLE_STATUSES:
+        labels = {
+            "draft": _("Draft / not yet active"),
+            "resigned": _("Resigned"),
+            "terminated": _("Terminated"),
+        }
+        label = labels.get(status, status)
+        raise ValidationError(
+            {
+                "employee": _(
+                    "Employee lifecycle status '%(status)s' is not eligible for movement "
+                    "on the selected effective date."
+                )
+                % {"status": label}
+            }
+        )
+    raise ValidationError(
+        {
+            "employee": _(
+                "Employee lifecycle status '%(status)s' is not supported for movement "
+                "eligibility; movement cannot proceed."
+            )
+            % {"status": status}
+        }
+    )
+
+
+def validate_movement(movement: EmployeeMovement, *, for_submit=False, lock_conflicts=False):
     errors = {}
     if not movement.employee_id:
         errors["employee"] = _("Employee is required.")
@@ -222,23 +305,28 @@ def validate_movement(movement: EmployeeMovement, *, for_submit=False):
         errors["to_reporting_manager"] = _("Reporting manager cannot be the employee.")
     if errors:
         raise ValidationError(errors)
+    _validate_lifecycle_eligibility(movement)
     _validate_target_company(movement)
-    _validate_no_conflicting_open_request(movement)
+    _validate_no_conflicting_open_request(movement, lock=lock_conflicts)
 
 
 @transaction.atomic
 def create_movement(*, actor, **data) -> EmployeeMovement:
     _require_manage_perm(actor)
     movement = EmployeeMovement(**data)
+    if not movement.employee_id:
+        raise ValidationError({"employee": _("Employee is required.")})
+    # Serialize per-employee movement creation to prevent same-date race.
+    Employee.objects.select_for_update().get(pk=movement.employee_id)
     if actor and getattr(actor, "is_authenticated", False):
         movement.requested_by = actor
     capture_before_snapshot(movement)
-    validate_movement(movement, for_submit=False)
+    validate_movement(movement, for_submit=False, lock_conflicts=True)
     movement.full_clean(exclude=["requested_at", "approved_by", "approved_at", "rejected_by", "rejected_at", "cancelled_by", "cancelled_at", "applied_at", "applied_org_assignment", "applied_reporting_assignment", "failure_reason"])
     try:
         movement.save()
     except IntegrityError as exc:
-        raise ValidationError({"effective_date": _("A conflicting open movement already exists for this employee and effective date.")}) from exc
+        raise ValidationError({"effective_date": SAME_DATE_MOVEMENT_ERROR}) from exc
     return movement
 
 
@@ -251,11 +339,11 @@ def update_draft_movement(movement: EmployeeMovement, *, actor, **data) -> Emplo
     for k, v in data.items():
         setattr(movement, k, v)
     capture_before_snapshot(movement)
-    validate_movement(movement, for_submit=False)
+    validate_movement(movement, for_submit=False, lock_conflicts=True)
     try:
         movement.save()
     except IntegrityError as exc:
-        raise ValidationError({"effective_date": _("A conflicting open movement already exists for this employee and effective date.")}) from exc
+        raise ValidationError({"effective_date": SAME_DATE_MOVEMENT_ERROR}) from exc
     return movement
 
 
@@ -295,7 +383,7 @@ def submit_movement(movement: EmployeeMovement, *, actor) -> EmployeeMovement:
     if movement.status != STATUS_DRAFT:
         raise ValidationError(_("Only draft movements can be submitted."))
     capture_before_snapshot(movement)
-    validate_movement(movement, for_submit=True)
+    validate_movement(movement, for_submit=True, lock_conflicts=True)
     movement.status = STATUS_PENDING_APPROVAL
     movement.requested_by = movement.requested_by or actor
     movement.requested_at = timezone.now()
@@ -315,7 +403,7 @@ def approve_movement(movement: EmployeeMovement, *, actor, comment="") -> Employ
     if not getattr(actor, "is_superuser", False) and movement.requested_by_id and movement.requested_by_id == actor.id:
         raise ValidationError(_("Requester cannot approve their own movement."))
     capture_before_snapshot(movement)
-    validate_movement(movement, for_submit=True)
+    validate_movement(movement, for_submit=True, lock_conflicts=True)
     approval = movement.approvals.filter(status="pending").first()
     if approval is None:
         approval = EmployeeMovementApproval.objects.create(movement=movement)
@@ -362,10 +450,10 @@ def reject_movement(movement: EmployeeMovement, *, actor, comment="") -> Employe
 def cancel_movement(movement: EmployeeMovement, *, actor, comment="") -> EmployeeMovement:
     _require_manage_perm(actor)
     movement = EmployeeMovement.objects.select_for_update().get(pk=movement.pk)
-    if movement.status not in {STATUS_DRAFT, STATUS_SUBMITTED, STATUS_PENDING_APPROVAL, STATUS_PENDING_ACTIVATION, STATUS_APPROVED}:
-        raise ValidationError(_("This movement cannot be cancelled in its current state."))
     if movement.status == STATUS_APPLIED:
         raise ValidationError(_("Applied movements cannot be cancelled."))
+    if movement.status not in {STATUS_DRAFT, STATUS_SUBMITTED, STATUS_PENDING_APPROVAL, STATUS_PENDING_ACTIVATION, STATUS_APPROVED, STATUS_FAILED}:
+        raise ValidationError(_("This movement cannot be cancelled in its current state."))
     movement.status = STATUS_CANCELLED
     movement.cancelled_by = actor
     movement.cancelled_at = timezone.now()
@@ -390,7 +478,7 @@ def apply_movement(movement: EmployeeMovement, *, actor=None) -> EmployeeMovemen
 
     # lock employee row to serialize activation
     Employee.objects.select_for_update().get(pk=movement.employee_id)
-    validate_movement(movement, for_submit=True)
+    validate_movement(movement, for_submit=True, lock_conflicts=True)
 
     try:
         org_payload, manager, org_changed, manager_changed = _effective_assignment_changes(movement)
@@ -407,6 +495,22 @@ def apply_movement(movement: EmployeeMovement, *, actor=None) -> EmployeeMovemen
             update_employee_employment(movement.employee, work_info_changes, actor=actor)
 
         if org_changed:
+            current_org = (
+                EmployeeOrgAssignment.objects.select_for_update()
+                .filter(employee=movement.employee, effective_to__isnull=True)
+                .order_by("-effective_from", "-id")
+                .first()
+            )
+            if current_org is not None and movement.effective_date <= current_org.effective_from:
+                raise ValidationError(
+                    {
+                        "effective_date": _(
+                            "Cannot apply this movement because the employee already has an organizational assignment effective on %(date)s. "
+                            "Same-date assignment changes must be combined into one movement; resolve the existing assignment conflict manually before retrying."
+                        )
+                        % {"date": current_org.effective_from}
+                    }
+                )
             org_row = save_org_assignment(
                 movement.employee,
                 {
@@ -421,6 +525,22 @@ def apply_movement(movement: EmployeeMovement, *, actor=None) -> EmployeeMovemen
                 actor=actor,
             )
         if manager_changed and movement.to_reporting_manager_id:
+            current_reporting = (
+                EmployeeReportingAssignment.objects.select_for_update()
+                .filter(employee=movement.employee, effective_to__isnull=True)
+                .order_by("-effective_from", "-id")
+                .first()
+            )
+            if current_reporting is not None and movement.effective_date <= current_reporting.effective_from:
+                raise ValidationError(
+                    {
+                        "effective_date": _(
+                            "Cannot apply this movement because the employee already has a reporting assignment effective on %(date)s. "
+                            "Same-date reporting changes must be combined into one movement; resolve the existing assignment conflict manually before retrying."
+                        )
+                        % {"date": current_reporting.effective_from}
+                    }
+                )
             reporting_row = save_reporting_assignment(
                 movement.employee,
                 movement.to_reporting_manager,

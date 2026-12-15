@@ -263,6 +263,8 @@ class EmployeeMovement(models.Model):
                         STATUS_PENDING_APPROVAL,
                         STATUS_APPROVED,
                         STATUS_PENDING_ACTIVATION,
+                        STATUS_APPLIED,
+                        STATUS_FAILED,
                     ]
                 ),
                 name="hris_movement_one_active_per_employee_effective_date",

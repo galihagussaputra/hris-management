@@ -11,8 +11,8 @@ from rest_framework.test import APIClient
 
 from base.models import Company, Department, JobPosition
 from employee.models import Employee, EmployeeWorkInformation
-from hris_employee.models import EmployeeOrgAssignment, EmployeeReportingAssignment
-from hris_employee.services import save_org_assignment, save_reporting_assignment
+from hris_employee.models import EmployeeLifecycleStatus, EmployeeOrgAssignment, EmployeeReportingAssignment
+from hris_employee.services import save_org_assignment, save_reporting_assignment, transition_lifecycle
 from hris_organization.models import (
     Grade,
     Group,
@@ -136,7 +136,7 @@ class MovementScenario:
             actor=self.admin,
         )
 
-    def _make_employee(self, first, last, company, dep, pos):
+    def _make_employee(self, first, last, company, dep, pos, lifecycle_status="active"):
         u = User.objects.create_user(
             username=f"{first.lower()}_{last.lower()}_{Employee.objects.count()}",
             password="pass12345",
@@ -164,6 +164,12 @@ class MovementScenario:
             wi.date_joining = date.today() - timedelta(days=365)
             wi.save()
         e.refresh_from_db()
+        if lifecycle_status:
+            EmployeeLifecycleStatus.objects.create(
+                employee=e,
+                status=lifecycle_status,
+                effective_from=date.today() - timedelta(days=30),
+            )
         return e
 
     def _movement(self, **kwargs):
@@ -677,9 +683,180 @@ class MovementServiceTests(MovementBase):
             self._movement(to_group=group2, to_job_title=self.title)
 
     def test_conflicting_open_request_same_effective_date(self):
-        self._movement()
+        emp = self._make_employee("C1", "C1", self.company, self.dep, self.pos)
+        self._movement(
+            employee=emp, effective_date=date.today() + timedelta(days=10)
+        )
+        with self.assertRaises(ValidationError) as ctx:
+            self._movement(
+                employee=emp, effective_date=date.today() + timedelta(days=10)
+            )
+        self.assertIn("Only one employee movement is allowed per effective date", str(ctx.exception))
+
+    def test_same_date_different_movement_type_blocked(self):
+        emp = self._make_employee("C1b", "C1b", self.company, self.dep, self.pos)
+        self._movement(
+            employee=emp,
+            movement_type="promotion",
+            effective_date=date.today() + timedelta(days=11),
+            to_job_position=self.pos2,
+            to_job_title=self.title2,
+        )
         with self.assertRaises(ValidationError):
-            self._movement()
+            self._movement(
+                employee=emp,
+                movement_type="grade_change",
+                effective_date=date.today() + timedelta(days=11),
+                to_grade=self.grade2,
+            )
+
+    def test_rejected_request_does_not_block_replacement_same_date(self):
+        emp = self._make_employee("C2", "C2", self.company, self.dep, self.pos)
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=12), to_grade=self.grade2)
+        submit_movement(m, actor=self.admin)
+        reject_movement(m, actor=self.actor, comment="no")
+        m2 = self._movement(employee=emp, effective_date=date.today() + timedelta(days=12), to_grade=self.grade2)
+        self.assertIsNotNone(m2.pk)
+
+    def test_cancelled_request_does_not_block_replacement_same_date(self):
+        emp = self._make_employee("C3", "C3", self.company, self.dep, self.pos)
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=13), to_grade=self.grade2)
+        cancel_movement(m, actor=self.admin)
+        m2 = self._movement(employee=emp, effective_date=date.today() + timedelta(days=13), to_grade=self.grade2)
+        self.assertIsNotNone(m2.pk)
+
+    def test_applied_movement_blocks_another_same_date(self):
+        emp = self._make_employee("C4", "C4", self.company, self.dep, self.pos)
+        save_org_assignment(emp, {"effective_from": date.today() - timedelta(days=10), "section": self.section, "group": self.group, "job_title": self.title, "job_level": self.level, "grade": self.grade}, actor=self.admin)
+        m = self._movement(employee=emp, effective_date=date.today(), to_grade=self.grade2)
+        submit_movement(m, actor=self.admin)
+        approve_movement(m, actor=self.actor)
+        m.refresh_from_db()
+        self.assertEqual(m.status, STATUS_APPLIED)
+        with self.assertRaises(ValidationError):
+            self._movement(employee=emp, effective_date=date.today(), to_job_level=self.level2)
+
+    def test_pending_future_approved_blocks_conflicting_same_date(self):
+        emp = self._make_employee("C5", "C5", self.company, self.dep, self.pos)
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=20), to_grade=self.grade2)
+        submit_movement(m, actor=self.admin)
+        approve_movement(m, actor=self.actor)
+        m.refresh_from_db()
+        self.assertEqual(m.status, STATUS_PENDING_ACTIVATION)
+        with self.assertRaises(ValidationError):
+            self._movement(employee=emp, effective_date=date.today() + timedelta(days=20), to_job_level=self.level2)
+
+    def test_failed_movement_blocks_replacement_but_can_be_cancelled(self):
+        emp = self._make_employee("C6", "C6", self.company, self.dep, self.pos)
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=21), to_grade=self.grade2)
+        EmployeeMovement.objects.filter(pk=m.pk).update(status="failed", failure_reason="boom")
+        m.refresh_from_db()
+        with self.assertRaises(ValidationError) as ctx:
+            self._movement(employee=emp, effective_date=date.today() + timedelta(days=21), to_job_level=self.level2)
+        self.assertIn("retry or cancel", str(ctx.exception))
+        cancel_movement(m, actor=self.admin)
+        m2 = self._movement(employee=emp, effective_date=date.today() + timedelta(days=21), to_job_level=self.level2)
+        self.assertIsNotNone(m2.pk)
+
+    def test_different_employees_same_date_allowed(self):
+        e1 = self._make_employee("D1", "D1", self.company, self.dep, self.pos)
+        e2 = self._make_employee("D2", "D2", self.company, self.dep, self.pos)
+        m1 = self._movement(employee=e1, effective_date=date.today() + timedelta(days=22), to_grade=self.grade2)
+        m2 = self._movement(employee=e2, effective_date=date.today() + timedelta(days=22), to_grade=self.grade2)
+        self.assertNotEqual(m1.pk, m2.pk)
+
+    def test_same_employee_different_dates_allowed(self):
+        emp = self._make_employee("D3", "D3", self.company, self.dep, self.pos)
+        m1 = self._movement(employee=emp, effective_date=date.today() + timedelta(days=23), to_grade=self.grade2)
+        m2 = self._movement(employee=emp, effective_date=date.today() + timedelta(days=24), to_job_level=self.level2)
+        self.assertNotEqual(m1.pk, m2.pk)
+
+    # --- Decision B: lifecycle eligibility ---
+    def _set_lifecycle(self, employee, status, effective_from):
+        EmployeeLifecycleStatus.objects.filter(employee=employee, effective_to__isnull=True).update(effective_to=effective_from - timedelta(days=1))
+        return EmployeeLifecycleStatus.objects.create(employee=employee, status=status, effective_from=effective_from)
+
+    def test_lifecycle_draft_employee_blocked(self):
+        emp = self._make_employee("LD", "LD", self.company, self.dep, self.pos, lifecycle_status="draft")
+        with self.assertRaises(ValidationError) as ctx:
+            self._movement(employee=emp, to_grade=self.grade2)
+        self.assertIn("lifecycle status", str(ctx.exception).lower())
+
+    def test_lifecycle_probation_allowed(self):
+        emp = self._make_employee("LP", "LP", self.company, self.dep, self.pos, lifecycle_status="probation")
+        m = self._movement(employee=emp, to_grade=self.grade2)
+        self.assertIsNotNone(m.pk)
+
+    def test_lifecycle_active_allowed(self):
+        emp = self._make_employee("LA", "LA", self.company, self.dep, self.pos, lifecycle_status="active")
+        m = self._movement(employee=emp, to_grade=self.grade2)
+        self.assertIsNotNone(m.pk)
+
+    def test_lifecycle_on_leave_allowed(self):
+        emp = self._make_employee("LL", "LL", self.company, self.dep, self.pos, lifecycle_status="on_leave")
+        m = self._movement(employee=emp, to_grade=self.grade2)
+        self.assertIsNotNone(m.pk)
+
+    def test_lifecycle_resigned_blocked(self):
+        emp = self._make_employee("LR", "LR", self.company, self.dep, self.pos, lifecycle_status="resigned")
+        with self.assertRaises(ValidationError):
+            self._movement(employee=emp, to_grade=self.grade2)
+
+    def test_lifecycle_terminated_blocked(self):
+        emp = self._make_employee("LT", "LT", self.company, self.dep, self.pos, lifecycle_status="terminated")
+        with self.assertRaises(ValidationError):
+            self._movement(employee=emp, to_grade=self.grade2)
+
+    def test_missing_lifecycle_status_fails_safely(self):
+        emp = self._make_employee("LM", "LM", self.company, self.dep, self.pos, lifecycle_status=None)
+        with self.assertRaises(ValidationError) as ctx:
+            self._movement(employee=emp, to_grade=self.grade2)
+        self.assertIn("missing", str(ctx.exception).lower())
+
+    def test_lifecycle_change_between_creation_and_submission_revalidated(self):
+        emp = self._make_employee("LS", "LS", self.company, self.dep, self.pos, lifecycle_status="active")
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=5), to_grade=self.grade2)
+        # lifecycle becomes resigned before effective date
+        self._set_lifecycle(emp, "resigned", date.today() - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            submit_movement(m, actor=self.admin)
+
+    def test_lifecycle_change_between_submission_and_approval_revalidated(self):
+        emp = self._make_employee("LA2", "LA2", self.company, self.dep, self.pos, lifecycle_status="active")
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=6), to_grade=self.grade2)
+        submit_movement(m, actor=self.admin)
+        self._set_lifecycle(emp, "terminated", date.today() - timedelta(days=1))
+        with self.assertRaises(ValidationError):
+            approve_movement(m, actor=self.actor)
+
+    def test_lifecycle_change_after_approval_before_future_activation_revalidated(self):
+        emp = self._make_employee("LF", "LF", self.company, self.dep, self.pos, lifecycle_status="active")
+        save_org_assignment(emp, {"effective_from": date.today() - timedelta(days=10), "section": self.section, "group": self.group, "job_title": self.title, "job_level": self.level, "grade": self.grade}, actor=self.admin)
+        m = self._movement(employee=emp, effective_date=date.today() + timedelta(days=7), to_grade=self.grade2)
+        submit_movement(m, actor=self.admin)
+        approve_movement(m, actor=self.actor)
+        m.refresh_from_db()
+        self.assertEqual(m.status, STATUS_PENDING_ACTIVATION)
+        # becomes resigned before activation
+        self._set_lifecycle(emp, "resigned", date.today() - timedelta(days=1))
+        EmployeeMovement.objects.filter(pk=m.pk).update(effective_date=date.today())
+        res = apply_due_movements(actor=self.admin)
+        m.refresh_from_db()
+        emp.refresh_from_db()
+        self.assertEqual(m.status, "failed")
+        self.assertIn("lifecycle", (m.failure_reason or "").lower())
+        self.assertIsNone(m.applied_org_assignment_id)
+        # no partial history row
+        self.assertEqual(EmployeeOrgAssignment.objects.filter(employee=emp, note=f"Applied from movement #{m.pk}").count(), 0)
+
+    def test_existing_eligible_same_day_movement_still_applies(self):
+        emp = self._make_employee("LE", "LE", self.company, self.dep, self.pos, lifecycle_status="active")
+        save_org_assignment(emp, {"effective_from": date.today() - timedelta(days=10), "section": self.section, "group": self.group, "job_title": self.title, "job_level": self.level, "grade": self.grade}, actor=self.admin)
+        m = self._movement(employee=emp, effective_date=date.today(), to_grade=self.grade2)
+        submit_movement(m, actor=self.admin)
+        approve_movement(m, actor=self.actor)
+        m.refresh_from_db()
+        self.assertEqual(m.status, STATUS_APPLIED)
 
     def test_approval_requires_permission(self):
         no_approve = User.objects.create_user(
