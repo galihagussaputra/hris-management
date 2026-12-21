@@ -127,11 +127,18 @@ class BrandingTemplateNormalizationTests(TestCase):
     def test_no_upstream_template_owns_favicon_markup(self):
         backend = Path(__file__).resolve().parents[2]
         include = '{% include "hris_branding/branding_head.html" %}'
-        icon_tag = re.compile(r"""rel\s*=\s*["'](?:apple-touch-icon|(?:shortcut )?icon)["']""", re.I)
+        icon_tag = re.compile(
+            r"""rel\s*=\s*["'](?:apple-touch-icon|(?:shortcut )?icon)["']""", re.I
+        )
         theme_tag = re.compile(r"""name\s*=\s*["']theme-color["']""", re.I)
+        # Source templates only. Generated/collected artifacts (staticfiles,
+        # media, node_modules, .venv) may be mounted inside the backend tree in
+        # Docker but are not upstream template sources and must not be treated as
+        # the favicon-markup contract owner.
+        generated_parts = {"hris_branding", "static", "staticfiles", "media", "node_modules", ".venv"}
         checked = 0
         for path in backend.rglob("*.html"):
-            if "hris_branding" in path.parts or "static" in path.parts:
+            if any(part in generated_parts for part in path.parts):
                 continue
             text = path.read_text(encoding="utf-8")
             if icon_tag.search(text) or theme_tag.search(text):

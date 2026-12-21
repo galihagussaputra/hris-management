@@ -518,6 +518,27 @@ def paginator_qry(qryset, page_number, records_per_page=50):
 WEEK = "week"
 
 
+def resolve_quick_date_range(today, start_offset, end_offset):
+    """
+    Resolve one quick-date definition against a local calendar date.
+
+    Returns ``(start, end, single_day)``. ``single_day`` is True only for a
+    definition whose ``end_offset`` is None. Such a definition always resolves
+    to ``start == end`` and is rendered into the exact-date field; it must never
+    become a ``from``/``to`` pair covering two calendar days. Label translation
+    is deliberately not consulted here: range semantics come only from the
+    numeric offsets and the configured local date.
+    """
+    if start_offset == WEEK:
+        start = week_start(today) + timedelta(weeks=end_offset)
+        return start, start + timedelta(days=6), False
+
+    start = today + timedelta(days=start_offset)
+    if end_offset is None:
+        return start, start, True
+    return start, today + timedelta(days=end_offset), False
+
+
 def get_quick_date_filters(ranges, fields):
     """
     Build (label, onclick attrs) pairs from ranges and (exact, from, to) fields.
@@ -536,21 +557,18 @@ def get_quick_date_filters(ranges, fields):
 
     filters = []
     for label, start_offset, end_offset in ranges:
-        if start_offset == WEEK:
-            start = week_start(today) + timedelta(weeks=end_offset)
-            end = start + timedelta(days=6)
-        else:
-            start = today + timedelta(days=start_offset)
-            end = None if end_offset is None else today + timedelta(days=end_offset)
+        start, end, single_day = resolve_quick_date_range(
+            today, start_offset, end_offset
+        )
         steps = []
-        if end is None and exact_field:
+        if single_day and exact_field:
             steps += [setter(from_field, ""), setter(to_field, "")]
             steps.append(setter(exact_field, start))
         else:
             if exact_field:
                 steps.append(setter(exact_field, ""))
             steps.append(setter(from_field, start))
-            steps.append(setter(to_field, end or start))
+            steps.append(setter(to_field, end))
         steps.append("$('#applyFilter').click();")
         filters.append((label, 'onclick="' + " ".join(steps) + '"'))
     return filters

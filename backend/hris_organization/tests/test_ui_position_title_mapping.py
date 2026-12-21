@@ -201,7 +201,11 @@ class PositionTitleMappingUITestCase(TestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertIn("already exists", response.content.decode())
+        # Duplicate is reported as a form field error; assert the field error
+        # (locale-independent) and that no duplicate mapping was created.
+        form = response.context["form"]
+        self.assertIn("job_position", form.errors)
+        self.assertTrue(form.errors["job_position"])
         self.assertEqual(
             PositionTitleMapping.objects.filter(
                 job_position=self.position_a

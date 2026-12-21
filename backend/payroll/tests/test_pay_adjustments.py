@@ -523,20 +523,24 @@ class BulkFormTests(Fixture):
         self.assertFalse(PayAdjustmentBulkForm(blank).is_valid())
 
     def test_taxable_and_pre_tax_are_separate_inputs(self):
+        from django.utils.translation import gettext as _
+
         form = PayAdjustmentBulkForm()
         self.assertEqual(
             list(form.fields), ["status", "taxable", "pre_tax", "pay_date"]
         )
-        self.assertEqual(str(form.fields["taxable"].label), "Taxable (Arrears Only)")
-        self.assertEqual(str(form.fields["pre_tax"].label), "Pre-Tax (Recovery Only)")
+        # Labels/choices are translated at render time; assert against the active
+        # locale's catalog so the test is explicit in both en/id runtimes.
+        self.assertEqual(str(form.fields["taxable"].label), str(_("Taxable (Arrears Only)")))
+        self.assertEqual(str(form.fields["pre_tax"].label), str(_("Pre-Tax (Recovery Only)")))
         self.assertEqual(
             [(key, str(label)) for key, label in form.fields["status"].choices],
-            [("", "---------"), ("draft", "Draft"), ("approved", "Confirmed")],
+            [("", "---------"), ("draft", str(_("Draft"))), ("approved", str(_("Confirmed")))],
         )
         for name in ("taxable", "pre_tax"):
             self.assertEqual(
                 [(key, str(label)) for key, label in form.fields[name].choices],
-                [("", "---------"), ("true", "Yes"), ("false", "No")],
+                [("", "---------"), ("true", str(_("Yes"))), ("false", str(_("No")))],
             )
 
     def test_what_is_left_blank_is_not_changed(self):
@@ -1074,14 +1078,20 @@ class ViewTests(Fixture):
         )
 
     def test_the_actions_menu_offers_delete_through_the_shared_dialogs(self):
+        from django.utils.translation import gettext as _
+
         html = self.get("pay-adjustment-nav")
-        self.assertRegex(html, r">\s*Delete\s*<")
-        self.assertIn("payAdjustmentBulkDelete()", html)
         tab = self.get("payroll-settings-pay-adjustment-tab")
+        # Action label is locale-rendered; assert the active-locale label while
+        # keeping the delete-dialog wiring behavior checks.
+        self.assertRegex(html, r">\s*" + re.escape(str(_("Delete"))) + r"\s*<")
+        self.assertIn("payAdjustmentBulkDelete()", html)
         self.assertIn("confirmBulkDelete", tab)
         self.assertIn(reverse("pay-adjustment-bulk-delete"), tab)
 
     def test_bulk_delete_removes_drafts_and_names_what_it_could_not(self):
+        from django.utils import translation
+
         drafts = [
             self.entry(title="One"),
             self.entry(title="Two", employee_id=self.bea),
@@ -1091,13 +1101,15 @@ class ViewTests(Fixture):
         paid = self.entry(title="Paid", pay_date=date(2026, 12, 6))
         paid.approve()
         self.payslip(self.adam, date(2026, 12, 1), date(2026, 12, 31))
-        response = self.bulk_delete(drafts + [confirmed, paid])
+        with translation.override("en"):
+            response = self.bulk_delete(drafts + [confirmed, paid])
         self.assertEqual(response.status_code, 200)
         self.assertEqual(
             sorted(PayAdjustment.objects.values_list("title", flat=True)),
             ["Locked", "Paid"],
         )
         shown = " | ".join(str(m) for m in get_messages(response.wsgi_request))
+        # Messages are translated by active locale; assert English contract explicitly.
         self.assertIn("Move A Confirmed Entry Back To Draft", shown)
         self.assertIn("It Is Already On A Payslip", shown)
 
@@ -1352,10 +1364,13 @@ class ViewTests(Fixture):
         self.assertEqual(order, sorted(order))
 
     def test_the_tax_setting_is_just_yes_or_no_and_relabels_with_the_type(self):
+        from django.utils.translation import gettext as _
+
         form = PayAdjustmentForm()
+        # Choice labels are translated; compare to active-locale catalog values.
         self.assertEqual(
             [(key, str(label)) for key, label in form.fields["tax_treatment"].choices],
-            [("true", "Yes"), ("false", "No")],
+            [("true", str(_("Yes"))), ("false", str(_("No")))],
         )
         self.assertTrue(form.fields["tax_treatment"].required)
         html = self.get("create-pay-adjustment")

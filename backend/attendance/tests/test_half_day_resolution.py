@@ -425,6 +425,8 @@ class HalfDayLeaveNaturalTests(HalfDayLeaveNaturalMixin, TestCase):
 
     def test_absent_popover_lists_the_half_absent_day(self):
         from django.urls import reverse
+        from django.utils.formats import date_format
+        from django.utils.translation import gettext as _
 
         from horilla.testkit import make_user
 
@@ -446,8 +448,10 @@ class HalfDayLeaveNaturalTests(HalfDayLeaveNaturalMixin, TestCase):
             },
             HTTP_HX_REQUEST="true",
         )
-        self.assertContains(response, "Wed, 02 Sep 2026")
-        self.assertContains(response, ">Half<")
+        # Date/badge are rendered in the active locale; assert the locale-formatted
+        # date and the Half marker (behavior under test).
+        self.assertContains(response, date_format(WEDNESDAY, "D, d M Y"))
+        self.assertContains(response, ">" + str(_("Half")) + "<")
 
 
 class CalendarStripTests(HalfDayLeaveNaturalMixin, TestCase):
@@ -759,6 +763,8 @@ class DayHoursSaveTests(PopoverPanelMixin, TestCase):
 
     def test_the_absent_popover_lists_short_hours_days_with_what_was_worked(self):
         from django.urls import reverse
+        from django.utils.formats import date_format
+        from django.utils.translation import gettext as _
 
         self._attend("01:00")
         self._panel()  # logs the HR user in
@@ -772,8 +778,12 @@ class DayHoursSaveTests(PopoverPanelMixin, TestCase):
             },
             HTTP_HX_REQUEST="true",
         )
-        self.assertContains(response, "Wed, 02 Sep 2026")
-        self.assertContains(response, "Short hours 1h 00m / 8h 00m")
+        # Date is rendered in the active locale; assert the locale-formatted date
+        # and the worked/required-hours content (behavior under test).
+        self.assertContains(response, date_format(WEDNESDAY, "D, d M Y"))
+        self.assertContains(
+            response, str(_("Short hours")) + " 1h 00m / 8h 00m"
+        )
 
     def test_a_half_day_of_hours_is_not_listed_as_a_short_day(self):
         from django.urls import reverse

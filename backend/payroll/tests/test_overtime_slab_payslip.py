@@ -192,12 +192,16 @@ class SlabPayslipTests(TestCase):
 
     def test_the_popover_lists_the_days(self):
         from django.template.loader import render_to_string
+        from django.utils import translation
 
         self._contract(hourly_wage=100.0)
         self._approved_overtime(3)
         payslip = self._payslip()
         working = earning_workings(payslip)[f"a:{self.allowance.pk}"]
-        html = render_to_string("payroll/payslip/_earning_popover.html", {"w": working})
+        # Template labels/dates are locale-rendered; assert the English rendering
+        # contract explicitly while keeping the day-by-day content behavior.
+        with translation.override("en"):
+            html = render_to_string("payroll/payslip/_earning_popover.html", {"w": working})
         self.assertIn("Day by day", html)
         self.assertIn("Wed, 02 Sep", html)
         self.assertIn("3h 00m", html)

@@ -118,11 +118,14 @@ class CalculationSummaryTests(TestCase):
 
     def test_a_flat_amount_reports_the_basis_it_actually_uses(self):
         """The only case where the basis governs anything."""
+        from django.utils.translation import gettext as _
+
+        # "No" is a translated display value; compare to active-locale catalog.
         self.assertEqual(
             proration_summary(
                 Stub(is_fixed=True, amount=1, maximum_unit="full_period")
             ),
-            "No",
+            str(_("No")),
         )
 
     def test_the_default_gate_is_reported_as_always(self):
@@ -170,6 +173,8 @@ class ComponentRowsTests(TestCase):
         self.assertEqual([row["kind"] for row in rows], ["deduction", "earning"])
 
     def test_each_row_carries_what_the_table_shows(self):
+        from django.utils import translation
+
         allowance = Allowance.objects.create(
             title="HRA",
             sequence=20,
@@ -180,12 +185,15 @@ class ComponentRowsTests(TestCase):
         )
         self.structure.allowances.add(allowance)
 
-        row = self.structure.component_rows[0]
-        self.assertEqual(row["code"], allowance.code)
-        self.assertEqual(str(row["type_label"]), "Earning")
-        self.assertEqual(row["calculation"], "50% of BASIC")
-        self.assertEqual(str(row["taxable"]), "Yes")
-        self.assertEqual(row["prorates"], "Inherited")
+        # Calculation/taxable/proration labels are locale-rendered; assert the
+        # English rendering contract explicitly.
+        with translation.override("en"):
+            row = self.structure.component_rows[0]
+            self.assertEqual(row["code"], allowance.code)
+            self.assertEqual(str(row["type_label"]), "Earning")
+            self.assertEqual(row["calculation"], "50% of BASIC")
+            self.assertEqual(str(row["taxable"]), "Yes")
+            self.assertEqual(row["prorates"], "Inherited")
 
     def test_a_deduction_is_labelled_by_which_phase_it_runs_in(self):
         for kwargs, expected in (
@@ -234,6 +242,8 @@ class ComponentRowsTests(TestCase):
         company cost, so both sit inside the total cost; a deduction comes out
         of gross, which is already counted.
         """
+        from django.utils import translation
+
         self.structure.allowances.add(
             Allowance.objects.create(title="HRA", is_fixed=True, amount=1)
         )
@@ -243,9 +253,11 @@ class ComponentRowsTests(TestCase):
                 title="PF", is_fixed=True, amount=1, employer_rate=12.0
             ),
         )
-        by_title = {
-            row["title"]: row["in_ctc"] for row in self.structure.component_rows
-        }
+        with translation.override("en"):
+            by_title = {
+                row["title"]: row["in_ctc"] for row in self.structure.component_rows
+            }
+        # "Yes"/employer label are locale-rendered; assert English contract explicitly.
         self.assertEqual(by_title["HRA"], "Yes")
         self.assertEqual(by_title["PT"], "—")
         self.assertIn("Employer", by_title["PF"])

@@ -1,20 +1,34 @@
-"""Quick Date menu ranges (horilla_views.cbv_methods.get_quick_date_filters)."""
+"""Quick Date menu ranges (horilla_views.cbv_methods.get_quick_date_filters).
+
+These tests pin the date math, not the translated menu labels. The active
+language can localize labels (e.g. Indonesian "Hari ini"/"Kemarin"), so tests
+that care about the range values key by the stable (start_offset, end_offset)
+definition rather than by translated text.
+"""
 
 import re
 from datetime import date
 from unittest import mock
 
 from django.test import SimpleTestCase, override_settings
+from django.utils import translation
 
 from horilla_views.cbv_methods import (
     first_day_of_week,
     get_quick_date_filters,
+    resolve_quick_date_range,
     week_start,
 )
 from horilla_views.generic.cbv.views import QUICK_DATE_RANGES
 
 FIELDS = ("attendance_date", "attendance_date__gte", "attendance_date__lte")
 WEDNESDAY = date(2026, 10, 21)
+
+SINGLE_DAY_OFFSETS = {
+    "yesterday": (-1, None),
+    "today": (0, None),
+    "tomorrow": (1, None),
+}
 
 
 def ranges_on(today):
@@ -25,6 +39,22 @@ def ranges_on(today):
     for label, attrs in filters:
         values = dict(re.findall(r"\[name=(\w+)\]'\)\.val\('([^']*)'\)", attrs))
         out[str(label)] = (
+            values.get("attendance_date__gte") or values.get("attendance_date"),
+            values.get("attendance_date__lte") or values.get("attendance_date"),
+        )
+    return out
+
+
+def ranges_by_offset(today):
+    """{(start_offset, end_offset): (from, to)} independent of translated labels."""
+    with mock.patch("horilla_views.cbv_methods.timezone.localdate", return_value=today):
+        filters = get_quick_date_filters(QUICK_DATE_RANGES, FIELDS)
+    out = {}
+    for (label, start_offset, end_offset), (_rendered_label, attrs) in zip(
+        QUICK_DATE_RANGES, filters
+    ):
+        values = dict(re.findall(r"\[name=(\w+)\]'\)\.val\('([^']*)'\)", attrs))
+        out[(start_offset, end_offset)] = (
             values.get("attendance_date__gte") or values.get("attendance_date"),
             values.get("attendance_date__lte") or values.get("attendance_date"),
         )
@@ -91,7 +121,45 @@ class QuickDateFilterTests(SimpleTestCase):
         self.assertEqual(menu["Next 7 Days"], ("2026-10-21", "2026-10-27"))
 
     def test_single_days_are_unchanged(self):
-        menu = ranges_on(WEDNESDAY)
-        self.assertEqual(menu["Yesterday"], ("2026-10-20", "2026-10-20"))
-        self.assertEqual(menu["Today"], ("2026-10-21", "2026-10-21"))
-        self.assertEqual(menu["Tomorrow"], ("2026-10-22", "2026-10-22"))
+        """Yesterday/Today/Tomorrow are exact one-day filters in any language.
+
+        The menu label is translated (Indonesian shows "Kemarin"/"Hari ini"), so
+        assertions key by the stable offset definition and verify the produced
+        range never spans two days.
+        """
+        for lang in ("en", "id"):
+            with self.subTest(lang=lang), translation.override(lang):
+                by_offset = ranges_by_offset(WEDNESDAY)
+                self.assertEqual(
+                    by_offset[SINGLE_DAY_OFFSETS["yesterday"]],
+                    ("2026-10-20", "2026-10-20"),
+                )
+                self.assertEqual(
+                    by_offset[SINGLE_DAY_OFFSETS["today"]],
+                    ("2026-10-21", "2026-10-21"),
+                )
+                self.assertEqual(
+                    by_offset[SINGLE_DAY_OFFSETS["tomorrow"]],
+                    ("2026-10-22", "2026-10-22"),
+                )
+                # Guard the invariant directly: a single-day definition must not
+                # become a from/to pair covering two calendar days.
+                for name, (start_offset, end_offset) in SINGLE_DAY_OFFSETS.items():
+                    start, end, single_day = resolve_quick_date_range(
+                        WEDNESDAY, start_offset, end_offset
+                    )
+                    self.assertTrue(single_day, name)
+                    self.assertEqual(start, end, name)
+
+    def test_single_day_ranges_cross_month_and_year_boundaries(self):
+        for lang in ("en", "id"):
+            with self.subTest(lang=lang, boundary="month"), translation.override(lang):
+                by_offset = ranges_by_offset(date(2026, 11, 1))
+                self.assertEqual(by_offset[SINGLE_DAY_OFFSETS["yesterday"]], ("2026-10-31", "2026-10-31"))
+                self.assertEqual(by_offset[SINGLE_DAY_OFFSETS["today"]], ("2026-11-01", "2026-11-01"))
+                self.assertEqual(by_offset[SINGLE_DAY_OFFSETS["tomorrow"]], ("2026-11-02", "2026-11-02"))
+            with self.subTest(lang=lang, boundary="year"), translation.override(lang):
+                by_offset = ranges_by_offset(date(2027, 1, 1))
+                self.assertEqual(by_offset[SINGLE_DAY_OFFSETS["yesterday"]], ("2026-12-31", "2026-12-31"))
+                self.assertEqual(by_offset[SINGLE_DAY_OFFSETS["today"]], ("2027-01-01", "2027-01-01"))
+                self.assertEqual(by_offset[SINGLE_DAY_OFFSETS["tomorrow"]], ("2027-01-02", "2027-01-02"))
