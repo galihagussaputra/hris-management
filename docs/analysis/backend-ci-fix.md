@@ -144,7 +144,11 @@ Local tooling note: `ruff` is not installed in the repository image; it was inst
 
 ## 9. Git commit hash and message
 
-Pending commit.
+- Commit: `7daa62cc1632a01a78d01d6191efde98b87e3476` (`7daa62cc`)
+- Message: `fix(ci): correct backend test environment detection`
+- Files in commit: `backend/horilla/settings/base.py`, `backend/horilla/settings/security.py`, `backend/horilla/tests/test_settings_environment.py`, `docs/analysis/backend-ci-fix.md`, `docs/testing/test-results.md` (§7 rows only).
+- The pre-existing uncommitted Phase 2 rows (§6 of `docs/testing/test-results.md`) and the three unrelated analysis documents under `docs/analysis/` were preserved and excluded from this commit.
+- This hash line was filled in after the commit was created; it is intentionally left uncommitted so no amend or second commit is needed.
 
 ## 10. Remaining limitations or risks
 
