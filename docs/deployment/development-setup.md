@@ -5,7 +5,7 @@ Status: Phase 1 draft. Commands must be executed and their output recorded in `d
 ## Prerequisites
 
 - Docker Engine 29+ with Compose v2.24+ (production overlay syntax).
-- Python 3.12 for running backend tests outside containers.
+- Python 3.14.11 for running backend tests outside containers (matches CI/runtime image).
 - Flutter 3.47+ for mobile work (not available in the Phase 0 build environment).
 
 ## 1. Environment
@@ -39,7 +39,7 @@ Open <http://localhost:8000/> and complete first-admin initialization with `DB_I
 
 ## 3. Backend checks (host Python)
 
-Use a Python 3.12 virtual environment with `backend/requirements.txt` installed:
+Use a Python 3.14.11 virtual environment with `backend/requirements.txt` installed:
 
 ```bash
 cd backend

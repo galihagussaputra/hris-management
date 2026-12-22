@@ -1,6 +1,7 @@
 # Horilla HR runtime dependencies.
 #
-# Supported Python: 3.12, 3.13, 3.14.  Requires pip 21.3 or newer.
+# Supported Python: 3.14.11 (target runtime). Requires pip 21.3 or newer.
+# Python 3.12/3.13 may still work, but CI/runtime images are pinned to 3.14.11.
 #
 # The ceiling is not a preference: spacy declares Requires-Python <3.15 and
 # recruitment/views/views.py imports it at module scope, so 3.15 cannot start

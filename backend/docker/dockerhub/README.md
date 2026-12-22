@@ -181,7 +181,7 @@ docker compose exec web python manage.py createsuperuser
 
 ## Image details
 
-- Base: `python:3.12-slim` (Debian), multi-stage build
+- Base: `python:3.14.11-slim` (Debian), multi-stage build
 - Python dependencies installed into `/opt/venv`; build toolchain is not present in the final image
 - Runs as `appuser` (uid 1000), never root
 - Exposes port 8000

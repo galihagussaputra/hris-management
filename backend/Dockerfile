@@ -1,5 +1,5 @@
 # Build stage - for compiling dependencies
-FROM python:3.12-slim AS builder
+FROM python:3.14.11-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
@@ -7,7 +7,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 # Install build dependencies
 #
 # `upgrade` before `install`: the base image is pulled by tag, not digest, so
-# a build can land on a python:3.12-slim layer that predates a Debian security
+# a build can land on a python:3.14.11-slim layer that predates a Debian security
 # patch. `perl-base` is not something we ask for -- it is pulled in as an
 # essential package -- so it would otherwise sit at whatever version shipped
 # with that day's base image until something else bumped it. This is what
@@ -56,7 +56,7 @@ RUN pip show en_core_web_sm | grep -qx "Version: ${SPACY_MODEL_VERSION}" \
          pip show en_core_web_sm | grep -i version; exit 1; }
 
 # Production stage - minimal runtime image
-FROM python:3.12-slim AS production
+FROM python:3.14.11-slim AS production
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -85,7 +85,7 @@ RUN apt-get update \
     && apt-get clean
 
 # The base image ships its own setuptools (and pip's vendored msgpack) in
-# /usr/local/lib/python3.12/site-packages, outside the /opt/venv this app
+# /usr/local/lib/python3.14/site-packages, outside the /opt/venv this app
 # runs from. Pinning them in requirements.txt only fixes the venv copy, so
 # the image scan kept failing on the system copy: setuptools 70.3.0
 # (CVE-2025-47273, path traversal) and msgpack 1.1.2
