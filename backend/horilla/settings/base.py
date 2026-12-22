@@ -423,14 +423,14 @@ LOGGING = build_logging_config(
 # install sends nothing anywhere by default. PII is scrubbed in before_send
 # rather than trusting the receiving project's config -- a stack trace here can
 # hold salaries, bank details and reset tokens.
-from horilla.__version__ import __version__ as _horilla_version  # noqa: E402
+from hris_management.product import PRODUCT_VERSION as _hris_product_version  # noqa: E402
 from horilla.observability import init_sentry  # noqa: E402
 
 SENTRY_DSN = env("SENTRY_DSN", default="")
 init_sentry(
     dsn=SENTRY_DSN,
     environment=ENVIRONMENT,
-    release=_horilla_version,
+    release=_hris_product_version,
     traces_sample_rate=env.float("SENTRY_TRACES_SAMPLE_RATE", default=0.0),
 )
 

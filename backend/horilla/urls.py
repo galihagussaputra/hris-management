@@ -30,7 +30,7 @@ import notifications.urls
 from horilla_crumbs.views import breadcrumbs_fragment
 
 from . import settings
-from .__version__ import API_VERSION
+from hris_management.product import API_VERSION
 
 logger = logging.getLogger(__name__)
 

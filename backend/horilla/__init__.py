@@ -24,3 +24,4 @@ except ImportError:
     pass
 
 from horilla.__version__ import __version__  # noqa: E402,F401
+from hris_management.product import PRODUCT_NAME, PRODUCT_VERSION  # noqa: E402,F401
