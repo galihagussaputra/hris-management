@@ -39,29 +39,43 @@
 - Inspected requirements, installed packages, Docker/CI, DB/Redis images, runtime import usage, backup/restore script absence.
 - No stack/runtime version changed.
 
+### Phase 4C.1 — Python 3.14.11 Runtime Modernization — completed (PASS)
+
+- Evidence report: `docs/analysis/phase-4c1-python-runtime-modernization.md`.
+- **History preserved:** initial attempt was FAIL/validation-incomplete due to missing local `postgres:16-alpine` image + Docker Hub TLS handshake timeout; no PASS commit was made during that attempt.
+- **Recovery:** pulled `postgres:16-alpine`, started `db`/`redis` (healthy), restored `web`/`scheduler` on rebuilt Python 3.14.11 images; all existing named volumes preserved (`hris-management_postgres_data`, `hris-management_redis_data`, `hris-management_media`, `hris-management_staticfiles`).
+- Runtime declarations updated consistently to Python 3.14.11 (`backend/Dockerfile`, `.github/workflows/backend.yml`, `backend/pyproject.toml`, `backend/requirements.txt` support note, `docs/deployment/development-setup.md`, `backend/docker/dockerhub/README.md`). No dependency version constraints changed; Django remains 5.2.x (normal pip resolution selected 5.2.20 under `Django~=5.2.17`); PostgreSQL 16.16, Redis 7.4.12 unchanged.
+- Dependency/native imports OK; `spacy 3.8.21` + `en_core_web_sm 3.8.0` load/processing OK; `pip check` clean.
+- Django check: exit 0 (`/tmp/opencode/phase4c1/django_check_db.log`); migration drift: `No changes detected`, exit 0 (`/tmp/opencode/phase4c1/makemigrations_check_db.log`).
+- Targeted scheduler/API/identity/report tests pass; **full sequential backend suite: 3060 tests, OK (expected failures=1), EXIT:0** (`/tmp/opencode/phase4c1/full_suite_retry.log`) — exact match with Phase 4B baseline.
+- Dev stack healthy on Python 3.14.11; `/health/` contract unchanged `{"status":"ok","product":"horilla","api":1}`. Production overlay config resolves Python 3.14.11 production-stage image with PG16/Redis7/nginx; live prod deployment with external secrets/infra NOT VERIFIED.
+- No Django 6.1 / PG19 / Redis major upgrade; no migration/namespace/API/legal changes; G2b/G3/`docs/api/route-inventory.tsv` untouched.
+
 ## Validation evidence (this task)
 
-- Docs-only changes; no code/runtime/dependency changes.
-- Existing Phase 4B validation evidence remains authoritative for current code state:
-  - `python manage.py check` exit 0 (`/tmp/opencode/phase4b/django_check.log`)
-  - `python manage.py makemigrations --check --dry-run` no changes (`/tmp/opencode/phase4b/makemigrations_check.log`)
-  - Full suite 3060 tests, OK (expected failures=1), exit 0 (`/tmp/opencode/phase4b/full_suite.log`)
+- Phase 4C.0 was docs-only; Phase 4C.1 added runtime declarations plus full DB-backed validation on Python 3.14.11:
+  - `python --version`: Python 3.14.11; `Django 5.2.20`; `psycopg2 2.9.13`; `spacy 3.8.21`; `en_core_web_sm 3.8.0`; PG16.16; Redis 7.4.12.
+  - `python manage.py check` exit 0 (`/tmp/opencode/phase4c1/django_check_db.log`)
+  - `python manage.py makemigrations --check --dry-run` no changes (`/tmp/opencode/phase4c1/makemigrations_check.log`, `/tmp/opencode/phase4c1/makemigrations_check_db.log`)
+  - Full suite 3060 tests, OK (expected failures=1), exit 0 (`/tmp/opencode/phase4c1/full_suite_retry.log`)
 
-## Not started / blocked next stages
+## Next stages
 
 | Stage | Status | Blockers / gates |
 |---|---|---|
-| 4C.1 Python 3.14.11 runtime | Not started | Need controlled Docker/CI update, wheel/spaCy validation, full suite on Py3.14 |
-| 4C.2 Dependency remediation | Not started | 4C.0 blockers: django-apscheduler 0.7.0 Django 6.1 risk, drf-yasg Django 6.1 risk, swapper/model-utils/storages/redis/simplejwt/import-export verification, compiled wheels on Py3.14 |
-| 4C.3 Django 6.1.4 upgrade | Not started | Depends on 4C.1/4C.2 blocker resolution; deprecation review; full suite/check/migrations |
+| 4C.2 Dependency remediation | **Eligible to begin** (separate controlled stage) | 4C.0 blockers: django-apscheduler 0.7.0 Django 6.1 risk, drf-yasg Django 6.1 risk, swapper/model-utils/storages/redis/simplejwt/import-export verification; Python 3.14 wheels already verified |
+| 4C.3 Django 6.1.4 upgrade | Not started | Depends on 4C.2 blocker resolution; deprecation review; full suite/check/migrations |
 | 4C.4 PostgreSQL 19 rehearsal | Not started | Requires backup/restore scripts/procedure, isolated Compose project/new volume, integrity comparison, rollback proof; no production migration |
 | 4C.5 Integrated validation | Not started | After staged upgrades/rehearsal evidence |
 
 ## Stop conditions observed
 
-- No implementation-stage stop triggered because no implementation upgrade was performed.
-- Blocking evidence for future stages recorded in 4C.0 (apscheduler/drf-yasg/spaCy/backup-restore/font-license evidence for distribution).
+- Phase 4C.1 initial attempt stopped correctly on incomplete validation (missing `postgres:16-alpine` + registry TLS timeout) without a PASS commit; recovery resolved the environment and all 4C.1 gates passed.
+- Blocking evidence for future stages recorded in 4C.0 (apscheduler/drf-yasg Django 6.1 compatibility, backup-restore, font-license evidence for distribution).
 
 ## Commits
 
-Recorded in final handoff/git log for this session (explicit-path commits only).
+- `6307e0f5` — `feat(runtime): modernize Python runtime to 3.14.11` (explicit paths: `.github/workflows/backend.yml`, `backend/Dockerfile`, `backend/docker/dockerhub/README.md`, `backend/pyproject.toml`, `backend/requirements.txt`, `docs/deployment/development-setup.md`)
+- `docs(phase-4c): record Phase 4C.1 Python 3.14.11 validation` — `docs/analysis/phase-4c1-python-runtime-modernization.md`, `docs/analysis/phase-4c-progress.md` (explicit paths only)
+
+No push.
