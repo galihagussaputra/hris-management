@@ -43,7 +43,7 @@ class BrandingView:
 
 
 def default_application_name() -> str:
-    return getattr(settings, "HRIS_BRANDING_DEFAULT_NAME", "Horilla")
+    return getattr(settings, "HRIS_BRANDING_DEFAULT_NAME", "HRIS Management")
 
 
 def default_theme_color() -> str:

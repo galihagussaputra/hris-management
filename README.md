@@ -1,6 +1,6 @@
 # HRIS Management
 
-Enterprise Human Resource Information System based on the official Horilla HRMS and Horilla HR Mobile projects.
+HRIS Management 1.0.0 is an enterprise Human Resource Information System based on the official Horilla HRMS and Horilla HR Mobile projects.
 
 Repository: <https://github.com/galihagussaputra/hris-management.git> (primary branch `main`).
 
@@ -9,7 +9,7 @@ Repository: <https://github.com/galihagussaputra/hris-management.git> (primary b
 ## Repository layout
 
 ```text
-backend/         Horilla 2.4.0 Django/web application + first-party hris_* extensions
+backend/         HRIS Management Django/web application (based on Horilla 2.4.0) + first-party hris_* extensions
 mobile/          Horilla HR Mobile (Flutter) application
 infrastructure/ Docker, nginx, scripts and deployment assets
 docs/            Architecture, database, API, business process, security, testing, deployment
