@@ -120,3 +120,10 @@ Each group must: record baseline, minimal change, image build, targeted tests, m
 - **Phase 4C.2 execution:** BLOCKED pending Docker daemon availability.
 - **Phase 4C.3:** NOT safe to begin. Django 6.1.4 has not been validated in this codebase; django-apscheduler and drf-yasg remain unresolved Django 6.1 blockers pending runtime proof/replacement plan.
 - **Next safe action:** restore Docker Desktop/Linux engine access, rerun this audit with live `pip freeze`/metadata, then execute staged remediation groups with tests.
+
+## 8. Phase 4C.2.1 environment recovery update (2026-12-23)
+
+- **Docker recovery attempt:** still BLOCKED. `docker.exe version` reported client 29.6.1/context `desktop-linux`, but `docker.exe info` / `ps -a` / `volume ls` failed with `open //./pipe/dockerDesktopLinuxEngine: The system cannot find the file specified.` No Docker Desktop process was running (`Get-Process *docker*` empty); `Docker Desktop.exe` binary exists. Classified as engine startup/named-pipe unavailable (Docker Desktop Linux engine not fully started), not an application dependency issue.
+- **Existing stack/volumes:** NOT VERIFIED this session (engine unavailable). No containers started, no volumes deleted/recreated, no `docker compose down -v`, no DB replacement.
+- **Dependency evidence refresh:** BLOCKED (cannot exec into running Python 3.14.11 container). No `pip freeze`/`pip check`/import checks rerun. Baseline remains Phase 4C.1 validated evidence (Python 3.14.11, Django 5.2.20, pip check clean, 3060 tests pass). No dependency constraints changed.
+- **Remediation planning:** recorded in `docs/analysis/phase-4c21-environment-recovery.md` (scheduler/drf-yasg options, smallest-safe-first, rollback/migration notes). Django 6.1 still not upgraded/proven.
