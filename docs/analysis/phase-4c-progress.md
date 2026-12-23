@@ -67,6 +67,15 @@
 - **Blocker:** Docker Desktop Linux engine unavailable during this task (`docker.exe info/compose ps` could not connect to `//./pipe/dockerDesktopLinuxEngine`), so required per-group image rebuilds, `pip check`, `manage.py check`, `makemigrations --check --dry-run`, targeted regressions, and full sequential suite could not be executed.
 - High-priority Django 6.1 blockers remain unresolved pending runtime proof: `django-apscheduler==0.7.0` (DjangoJobStore/job execution/history path) and `drf-yasg==1.21.15` (custom schema generator/inspectors + swagger/redoc endpoints). Replacement only if proven necessary with migration/test plan.
 
+### Phase 4C.2.1 — Docker Recovery & Remediation Planning — BLOCKED
+
+- Evidence report: `docs/analysis/phase-4c21-environment-recovery.md` (and 4C.2 audit updated with 2026-12-23 recovery note).
+- Docker recovery result: **still unavailable**. `docker.exe version` client reachable, but `docker.exe info`/`ps -a`/`volume ls` failed with missing `//./pipe/dockerDesktopLinuxEngine`; no Docker Desktop process running. Engine startup/named-pipe issue, not an application dependency issue.
+- Existing stack/volumes: not restored/verified this session; no destructive actions (`no down -v`, no volume deletion, no DB replacement).
+- Dependency evidence refresh (`pip freeze`/`pip check`/metadata/import checks in running Py3.14.11 container): **blocked** (engine unavailable). No dependency constraints changed.
+- Baseline validation (`check`, `makemigrations --check --dry-run`, targeted scheduler/API schema): **blocked**.
+- Remediation plan documented (smallest-safe-first) for django-apscheduler and drf-yasg; Django 6.1 still not upgraded/proven. Phase 4C.2.2 can begin only after Docker engine is restored and live baseline validation passes.
+
 ## Next stages
 
 | Stage | Status | Blockers / gates |
