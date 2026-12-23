@@ -59,23 +59,34 @@
   - `python manage.py makemigrations --check --dry-run` no changes (`/tmp/opencode/phase4c1/makemigrations_check.log`, `/tmp/opencode/phase4c1/makemigrations_check_db.log`)
   - Full suite 3060 tests, OK (expected failures=1), exit 0 (`/tmp/opencode/phase4c1/full_suite_retry.log`)
 
+### Phase 4C.2.0 — Dependency Compatibility Audit — completed (BLOCKED for remediation)
+
+- Evidence report: `docs/analysis/phase-4c2-dependency-compatibility.md`.
+- Audited direct/important transitive dependencies from `backend/requirements.txt` and actual usage (scheduler/apscheduler jobstore, drf-yasg schema/urls, SimpleJWT/PyJWT auth, import-export, storages, django-redis, model-utils, swapper, spaCy/model, compiled deps).
+- **No dependency versions changed. No Django/PG/Redis upgrade.**
+- **Blocker:** Docker Desktop Linux engine unavailable during this task (`docker.exe info/compose ps` could not connect to `//./pipe/dockerDesktopLinuxEngine`), so required per-group image rebuilds, `pip check`, `manage.py check`, `makemigrations --check --dry-run`, targeted regressions, and full sequential suite could not be executed.
+- High-priority Django 6.1 blockers remain unresolved pending runtime proof: `django-apscheduler==0.7.0` (DjangoJobStore/job execution/history path) and `drf-yasg==1.21.15` (custom schema generator/inspectors + swagger/redoc endpoints). Replacement only if proven necessary with migration/test plan.
+
 ## Next stages
 
 | Stage | Status | Blockers / gates |
 |---|---|---|
-| 4C.2 Dependency remediation | **Eligible to begin** (separate controlled stage) | 4C.0 blockers: django-apscheduler 0.7.0 Django 6.1 risk, drf-yasg Django 6.1 risk, swapper/model-utils/storages/redis/simplejwt/import-export verification; Python 3.14 wheels already verified |
-| 4C.3 Django 6.1.4 upgrade | Not started | Depends on 4C.2 blocker resolution; deprecation review; full suite/check/migrations |
+| 4C.2 Dependency remediation | **BLOCKED (audit only; no remediation applied)** | Restore Docker daemon; obtain live `pip freeze`/metadata; execute staged groups with image rebuild + targeted tests + `pip check` + migration drift + full suite (3060 baseline). Django 6.1 blockers: django-apscheduler 0.7.0, drf-yasg 1.21.15. |
+| 4C.3 Django 6.1.4 upgrade | Not started | Depends on 4C.2 evidence-backed remediation; deprecation review; full suite/check/migrations on Django 6.1.4 + Py3.14.11 |
 | 4C.4 PostgreSQL 19 rehearsal | Not started | Requires backup/restore scripts/procedure, isolated Compose project/new volume, integrity comparison, rollback proof; no production migration |
 | 4C.5 Integrated validation | Not started | After staged upgrades/rehearsal evidence |
 
 ## Stop conditions observed
 
 - Phase 4C.1 initial attempt stopped correctly on incomplete validation (missing `postgres:16-alpine` + registry TLS timeout) without a PASS commit; recovery resolved the environment and all 4C.1 gates passed.
-- Blocking evidence for future stages recorded in 4C.0 (apscheduler/drf-yasg Django 6.1 compatibility, backup-restore, font-license evidence for distribution).
+- Phase 4C.2 remediation stopped (no changes applied) because Docker daemon was unavailable; required validation gates could not be run.
+- Blocking evidence for future stages recorded in 4C.0/4C.2 (apscheduler/drf-yasg Django 6.1 compatibility, backup-restore, font-license evidence for distribution).
 
 ## Commits
 
 - `6307e0f5` — `feat(runtime): modernize Python runtime to 3.14.11` (explicit paths: `.github/workflows/backend.yml`, `backend/Dockerfile`, `backend/docker/dockerhub/README.md`, `backend/pyproject.toml`, `backend/requirements.txt`, `docs/deployment/development-setup.md`)
-- `docs(phase-4c): record Phase 4C.1 Python 3.14.11 validation` — `docs/analysis/phase-4c1-python-runtime-modernization.md`, `docs/analysis/phase-4c-progress.md` (explicit paths only)
+- `40777681` — `docs(phase-4c): record Phase 4C.1 Python 3.14.11 validation` (`docs/analysis/phase-4c1-python-runtime-modernization.md`, `docs/analysis/phase-4c-progress.md`)
+- `9ffde032` — `docs(phase-4c): add Phase 4C.2 dependency compatibility audit` (`docs/analysis/phase-4c2-dependency-compatibility.md`)
+- `docs(phase-4c): record Phase 4C.2 audit status` — `docs/analysis/phase-4c-progress.md` (explicit path)
 
 No push.
